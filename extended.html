@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en" id="rootHtml">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#FF6B00">
+<title>Bharat Knowledge Hub — Extended Edition</title>
+<link rel="manifest" href="manifest.json">
+<script>if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('/sw.js'); }); }</script>
+<style>
+/* ===== DESIGN TOKENS ===== */
+:root {
+  --primary:#FF6B00; --primary-dark:#CC5500; --primary-light:#FFF3E0;
+  --bg:#0D0D0D; --bg2:#161616; --bg3:#1E1E1E; --bg4:#242424;
+  --border:#2A2A2A; --border2:#333;
+  --text:#F0F0F0; --text2:#A0A0A0; --text3:#606060;
+  --gold:#FFD700; --teal:#00BFA5; --purple:#7C4DFF;
+  --blue:#2979FF; --red:#FF5252; --green:#69F0AE; --pink:#F06292;
+  --radius:12px; --radius-sm:8px; --radius-xs:6px;
+  --shadow:0 4px 24px rgba(0,0,0,.4);
+  --transition:.2s ease;
+}
+[data-theme="light"]{
+  --bg:#FAFAFA; --bg2:#FFFFFF; --bg3:#F0F0F0; --bg4:#E8E8E8;
+  --border:#E0E0E0; --border2:#D0D0D0;
+  --text:#1A1A1A; --text2:#555; --text3:#999;
+  --primary-light:#FFF3E0;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;}
+
+/* ===== NAV ===== */
+nav{background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:200;backdrop-filter:blur(8px);}
+.nav-inner{max-width:1400px;margin:0 auto;padding:0 1rem;display:flex;align-items:center;gap:1rem;height:60px;}
+.nav-logo{font-size:1.15rem;font-weight:800;color:var(--primary);flex-shrink:0;cursor:pointer;display:flex;align-items:center;gap:.5rem;}
+.nav-logo span{color:var(--gold);}
+.nav-logo small{font-size:10px;color:var(--text3);font-weight:400;}
+.nav-search{flex:1;max-width:380px;position:relative;}
+.nav-search input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:99px;padding:8px 16px 8px 36px;color:var(--text);font-size:14px;transition:var(--transition);}
+.nav-search input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(255,107,0,.15);}
+.si{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px;}
+.nav-actions{margin-left:auto;display:flex;gap:6px;align-items:center;}
+.score-badge{background:rgba(255,107,0,.15);color:var(--primary);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700;border:1px solid rgba(255,107,0,.3);}
+.btn-icon{background:none;border:none;cursor:pointer;color:var(--text2);font-size:18px;padding:6px;border-radius:var(--radius-sm);transition:var(--transition);}
+.btn-icon:hover{background:var(--bg3);color:var(--text);}
+.dev-tag{font-size:11px;color:var(--text3);white-space:nowrap;}
+.dev-tag strong{color:var(--primary);}
+
+/* ===== CATEGORY NAV ===== */
+.cat-nav{background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:60px;z-index:190;}
+.cat-nav-inner{max-width:1400px;margin:0 auto;padding:0;display:flex;overflow-x:auto;scrollbar-width:none;}
+.cat-nav-inner::-webkit-scrollbar{display:none;}
+.cat-group{display:flex;align-items:center;border-right:1px solid var(--border);padding:0 .25rem;}
+.cat-label{font-size:10px;color:var(--text3);padding:0 .5rem;white-space:nowrap;font-weight:600;text-transform:uppercase;letter-spacing:.06em;}
+
+/* ===== TABS ===== */
+.tab{padding:14px 16px;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:var(--transition);display:flex;align-items:center;gap:5px;user-select:none;}
+.tab:hover{color:var(--text);background:rgba(255,255,255,.03);}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary);}
+.tab .badge{background:var(--primary);color:white;border-radius:99px;padding:1px 5px;font-size:9px;font-weight:700;}
+
+/* ===== MAIN ===== */
+.main{max-width:1400px;margin:0 auto;padding:1.5rem 1rem;}
+
+/* ===== HERO ===== */
+.hero{background:linear-gradient(135deg,#0D0500,#1A0A00,#0D0500);border:1px solid rgba(255,107,0,.2);border-radius:var(--radius);padding:2.5rem 2rem;margin-bottom:2rem;position:relative;overflow:hidden;}
+.hero::after{content:'🇮🇳';position:absolute;right:2rem;top:50%;transform:translateY(-50%);font-size:7rem;opacity:.06;}
+.hero h1{font-size:clamp(1.4rem,3.5vw,2.2rem);font-weight:800;color:var(--gold);margin-bottom:.5rem;}
+.hero p{color:var(--text2);max-width:580px;font-size:.95rem;}
+.hero-stats{display:flex;gap:1.5rem;margin-top:1.5rem;flex-wrap:wrap;}
+.hstat-num{font-size:1.75rem;font-weight:800;color:var(--primary);}
+.hstat-label{font-size:11px;color:var(--text2);}
+
+/* ===== SECTION HEAD ===== */
+.section-head{display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem;margin-top:2rem;}
+.section-head h2{font-size:1.15rem;font-weight:700;}
+.section-head .cnt{background:var(--bg3);color:var(--text2);border-radius:99px;padding:2px 10px;font-size:12px;}
+.section-head .see-all{margin-left:auto;color:var(--primary);font-size:13px;cursor:pointer;background:none;border:none;}
+
+/* ===== FILTER BAR ===== */
+.filter-bar{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem;}
+.filter-btn{font-size:12px;padding:6px 14px;border-radius:99px;border:1px solid var(--border);background:none;color:var(--text2);cursor:pointer;transition:var(--transition);font-weight:500;}
+.filter-btn:hover{border-color:var(--primary);color:var(--primary);}
+.filter-btn.active{background:rgba(255,107,0,.15);border-color:var(--primary);color:var(--primary);}
+
+/* ===== GRIDS ===== */
+.grid-3{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;}
+.grid-4{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.875rem;}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:1rem;}
+.grid-5{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.75rem;}
+
+/* ===== CARDS ===== */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;cursor:pointer;transition:border-color var(--transition),transform var(--transition),box-shadow var(--transition);position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,107,0,.04),transparent);opacity:0;transition:opacity var(--transition);}
+.card:hover{border-color:var(--primary);transform:translateY(-3px);box-shadow:var(--shadow);}
+.card:hover::before{opacity:1;}
+.card-icon{font-size:2rem;margin-bottom:.75rem;display:block;}
+.card-num{position:absolute;top:.875rem;right:.875rem;background:var(--bg3);color:var(--text3);border-radius:99px;padding:2px 8px;font-size:11px;font-weight:600;}
+.card h3{font-size:.95rem;font-weight:700;margin-bottom:.375rem;}
+.card .subtitle{font-size:.78rem;color:var(--primary);font-weight:600;margin-bottom:.375rem;}
+.card p{font-size:.8rem;color:var(--text2);line-height:1.55;}
+.card-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:.75rem;}
+.tag{font-size:11px;padding:3px 8px;border-radius:99px;background:var(--bg3);color:var(--text2);border:1px solid var(--border);}
+.tag-gold{background:rgba(255,215,0,.12);color:var(--gold);border-color:rgba(255,215,0,.3);}
+.tag-teal{background:rgba(0,191,165,.12);color:var(--teal);border-color:rgba(0,191,165,.3);}
+.tag-blue{background:rgba(41,121,255,.12);color:var(--blue);border-color:rgba(41,121,255,.3);}
+.tag-red{background:rgba(255,82,82,.12);color:var(--red);border-color:rgba(255,82,82,.3);}
+.tag-green{background:rgba(105,240,174,.12);color:var(--green);border-color:rgba(105,240,174,.3);}
+.tag-purple{background:rgba(124,77,255,.12);color:var(--purple);border-color:rgba(124,77,255,.3);}
+.tag-pink{background:rgba(240,98,146,.12);color:var(--pink);border-color:rgba(240,98,146,.3);}
+.card-footer{display:flex;align-items:center;gap:.5rem;margin-top:1rem;padding-top:.75rem;border-top:1px solid var(--border);}
+.btn-sm{font-size:12px;padding:5px 12px;border-radius:99px;border:1px solid var(--border);background:none;color:var(--text2);cursor:pointer;transition:var(--transition);}
+.btn-sm:hover{border-color:var(--primary);color:var(--primary);}
+.btn-research{background:rgba(41,121,255,.1);border-color:rgba(41,121,255,.3);color:var(--blue);}
+.btn-research:hover{background:rgba(41,121,255,.2);}
+.bookmark-btn{margin-left:auto;background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px;transition:var(--transition);}
+.bookmark-btn:hover,.bookmark-btn.active{color:var(--gold);}
+
+/* ===== STAT CARDS ===== */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.75rem;margin-bottom:1.5rem;}
+.stat-card{background:var(--bg3);border-radius:var(--radius-sm);padding:1rem;text-align:center;}
+.stat-num{font-size:1.5rem;font-weight:800;color:var(--primary);display:block;}
+.stat-label{font-size:11px;color:var(--text2);margin-top:.25rem;}
+
+/* ===== DETAIL OVERLAY ===== */
+.detail-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;display:none;align-items:flex-start;justify-content:center;padding:1rem;overflow-y:auto;backdrop-filter:blur(4px);}
+.detail-overlay.open{display:flex;}
+.detail-panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);max-width:760px;width:100%;margin:2rem auto;padding:2rem;position:relative;animation:slideUp .25s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:none;}}
+.detail-close{position:absolute;top:1rem;right:1rem;background:var(--bg3);border:none;border-radius:99px;width:32px;height:32px;cursor:pointer;color:var(--text2);font-size:18px;display:flex;align-items:center;justify-content:center;transition:var(--transition);}
+.detail-close:hover{color:var(--text);background:var(--border);}
+.detail-icon{font-size:3rem;margin-bottom:1rem;display:block;}
+.detail-panel h2{font-size:1.5rem;font-weight:800;margin-bottom:.5rem;}
+.detail-subtitle{color:var(--primary);font-size:.875rem;margin-bottom:1rem;font-weight:600;}
+.detail-body{color:var(--text2);font-size:.9rem;line-height:1.8;}
+.detail-body h4{color:var(--text);font-size:1rem;margin:1.25rem 0 .5rem;font-weight:600;}
+.detail-body ul{padding-left:1.25rem;}
+.detail-body ul li{margin-bottom:.375rem;}
+.detail-links{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.5rem;}
+.btn-primary{background:var(--primary);border:none;color:white;padding:10px 20px;border-radius:99px;font-size:14px;font-weight:700;cursor:pointer;transition:var(--transition);}
+.btn-primary:hover{background:var(--primary-dark);transform:scale(1.02);}
+.btn-outline{background:none;border:1px solid var(--border);color:var(--text);padding:10px 20px;border-radius:99px;font-size:14px;cursor:pointer;transition:var(--transition);}
+.btn-outline:hover{border-color:var(--primary);color:var(--primary);}
+
+/* ===== TIMELINE ===== */
+.timeline{position:relative;padding-left:2rem;}
+.timeline::before{content:'';position:absolute;left:.625rem;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--primary),var(--border));}
+.tl-item{position:relative;margin-bottom:1.5rem;animation:fadeIn .3s ease;}
+.tl-dot{position:absolute;left:-1.875rem;top:.375rem;width:14px;height:14px;border-radius:50%;background:var(--primary);border:3px solid var(--bg2);box-shadow:0 0 0 2px var(--primary);}
+.tl-date{font-size:11px;color:var(--primary);font-weight:700;margin-bottom:.25rem;letter-spacing:.04em;}
+.tl-title{font-size:.925rem;font-weight:700;margin-bottom:.25rem;}
+.tl-body{font-size:.8rem;color:var(--text2);}
+.tl-badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:99px;margin-left:.5rem;font-weight:600;}
+
+/* ===== MAP SVG ===== */
+.map-container{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;margin-bottom:1.5rem;position:relative;overflow:hidden;}
+.map-container svg{width:100%;height:auto;max-height:480px;}
+.map-region{fill:var(--bg4);stroke:var(--border2);stroke-width:.5;cursor:pointer;transition:fill var(--transition);}
+.map-region:hover{fill:rgba(255,107,0,.3);stroke:var(--primary);}
+.map-region.highlighted{fill:rgba(255,107,0,.25);stroke:var(--primary);stroke-width:1;}
+.map-tooltip{position:absolute;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.5rem .875rem;font-size:.8rem;pointer-events:none;z-index:10;white-space:nowrap;box-shadow:var(--shadow);}
+.map-legend{display:flex;gap:1rem;flex-wrap:wrap;margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border);}
+.legend-item{display:flex;align-items:center;gap:.375rem;font-size:.75rem;color:var(--text2);}
+.legend-dot{width:10px;height:10px;border-radius:50%;}
+
+/* ===== MISSION CARD ===== */
+.mission-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;margin-bottom:.875rem;display:flex;gap:1rem;align-items:flex-start;transition:border-color var(--transition),transform var(--transition);cursor:pointer;}
+.mission-card:hover{border-color:var(--primary);transform:translateX(4px);}
+.mission-icon{font-size:2rem;flex-shrink:0;width:48px;height:48px;background:var(--bg3);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;}
+.mission-info{flex:1;}
+.mission-name{font-size:.95rem;font-weight:700;}
+.mission-year{font-size:.75rem;color:var(--primary);font-weight:600;}
+.mission-desc{font-size:.8rem;color:var(--text2);margin-top:.25rem;}
+.mission-status{font-size:.7rem;padding:2px 8px;border-radius:99px;font-weight:700;flex-shrink:0;}
+.status-success{background:rgba(105,240,174,.15);color:var(--green);border:1px solid rgba(105,240,174,.3);}
+.status-active{background:rgba(41,121,255,.15);color:var(--blue);border:1px solid rgba(41,121,255,.3);}
+.status-planned{background:rgba(255,215,0,.15);color:var(--gold);border:1px solid rgba(255,215,0,.3);}
+
+/* ===== PLAYER CARD ===== */
+.player-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;text-align:center;cursor:pointer;transition:all var(--transition);}
+.player-card:hover{border-color:var(--primary);transform:translateY(-3px);box-shadow:var(--shadow);}
+.player-avatar{font-size:3rem;width:70px;height:70px;background:var(--bg3);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto .75rem;border:2px solid var(--border);}
+.player-name{font-size:.95rem;font-weight:700;}
+.player-role{font-size:.75rem;color:var(--primary);font-weight:600;margin:.25rem 0;}
+.player-stats{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.75rem;}
+.pstat{background:var(--bg3);border-radius:var(--radius-xs);padding:.375rem;}
+.pstat-num{font-size:1rem;font-weight:800;color:var(--gold);display:block;}
+.pstat-label{font-size:10px;color:var(--text3);}
+
+/* ===== RELATION BADGE ===== */
+.rel-badge{display:inline-flex;align-items:center;gap:.375rem;font-size:11px;padding:3px 10px;border-radius:99px;font-weight:600;}
+.rel-ally{background:rgba(105,240,174,.15);color:var(--green);border:1px solid rgba(105,240,174,.3);}
+.rel-partner{background:rgba(41,121,255,.15);color:var(--blue);border:1px solid rgba(41,121,255,.3);}
+.rel-neutral{background:rgba(160,160,160,.15);color:var(--text2);border:1px solid var(--border);}
+.rel-tension{background:rgba(255,82,82,.15);color:var(--red);border:1px solid rgba(255,82,82,.3);}
+.rel-trade{background:rgba(255,215,0,.15);color:var(--gold);border:1px solid rgba(255,215,0,.3);}
+
+/* ===== SEARCH RESULTS ===== */
+.search-results{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:999;max-height:320px;overflow-y:auto;box-shadow:var(--shadow);}
+.sr-item{padding:.75rem 1rem;cursor:pointer;border-bottom:1px solid var(--border);display:flex;gap:.75rem;align-items:flex-start;transition:background var(--transition);}
+.sr-item:hover{background:var(--bg3);}
+.sr-item:last-child{border-bottom:none;}
+.sr-icon{font-size:1.25rem;flex-shrink:0;}
+.sr-title{font-size:.875rem;font-weight:600;}
+.sr-sub{font-size:.75rem;color:var(--text2);}
+
+/* ===== MISC ===== */
+.no-content{text-align:center;padding:3rem;color:var(--text3);}
+.section-content{animation:fadeIn .25s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+.progress-bar{height:5px;background:var(--bg3);border-radius:99px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--gold));border-radius:99px;transition:width .5s ease;}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.75rem;margin:.75rem 0;}
+.info-item{background:var(--bg3);border-radius:var(--radius-sm);padding:.75rem 1rem;}
+.info-label{font-size:.75rem;color:var(--text2);}
+.info-value{font-size:.9rem;font-weight:700;color:var(--text);}
+.verse-box{background:linear-gradient(135deg,#1A0A00,#2D1500);border:1px solid rgba(255,215,0,.2);border-radius:var(--radius);padding:1.25rem;margin:1rem 0;}
+.bm-count{background:var(--red);color:white;border-radius:99px;padding:1px 5px;font-size:10px;display:none;}
+.bm-count.show{display:inline;}
+.medal-gold{color:#FFD700;} .medal-silver{color:#C0C0C0;} .medal-bronze{color:#CD7F32;}
+
+/* India map paths */
+.india-state{fill:var(--bg3);stroke:var(--border);stroke-width:.8;cursor:pointer;transition:fill .2s;}
+.india-state:hover{fill:rgba(255,107,0,.4);}
+.india-river{stroke:var(--blue);stroke-width:1.5;fill:none;opacity:.7;}
+.india-mountain{fill:var(--text3);opacity:.5;}
+
+@media(max-width:600px){
+  .hero{padding:1.5rem 1rem;}
+  .hero::after{display:none;}
+  .grid-2,.grid-3{grid-template-columns:1fr;}
+  .stat-grid{grid-template-columns:repeat(2,1fr);}
+  .detail-panel{padding:1.25rem;}
+}
+</style>
+<link rel="stylesheet" href="spatial-explorer.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo" onclick="showSection('home')">🪔 Bharat <span>Knowledge Hub</span></div>
+    <div class="dev-tag">by <strong>Subhadeep Roy</strong></div>
+    <div class="nav-search">
+      <span class="si">🔍</span>
+      <input id="searchInput" type="text" placeholder="Search geography, sports, missions…" oninput="handleSearch(this.value)" onfocus="showSearchDrop()" onblur="setTimeout(hideSearchDrop,180)">
+      <div class="search-results" id="searchDrop" style="display:none"></div>
+    </div>
+    <div class="nav-actions">
+      <span class="score-badge">🏆 <span id="totalScore">0</span> pts</span>
+      <button class="btn-icon" onclick="toggleTheme()">☀️</button>
+      <button class="btn-icon" onclick="showSection('bookmarks')">🔖<span class="bm-count" id="bmCount">0</span></button>
+    </div>
+  </div>
+</nav>
+
+<!-- CATEGORY NAVIGATION -->
+<div class="cat-nav">
+  <div class="cat-nav-inner">
+    <!-- Heritage -->
+    <div class="cat-group">
+      <span class="cat-label">Heritage</span>
+      <div class="tab active" data-sec="home" onclick="showSection('home')">🏠 Home</div>
+    </div>
+    <!-- Geography -->
+    <div class="cat-group">
+      <span class="cat-label">Geography</span>
+      <div class="tab" data-sec="india-geo" onclick="showSection('india-geo')">🗺️ India <span class="badge">NEW</span></div>
+      <div class="tab" data-sec="world-geo" onclick="showSection('world-geo')">🌍 World <span class="badge">NEW</span></div>
+    </div>
+    <!-- Science -->
+    <div class="cat-group">
+      <span class="cat-label">Science</span>
+      <div class="tab" data-sec="science" onclick="showSection('science')">🚀 Science & Tech <span class="badge">NEW</span></div>
+    </div>
+    <!-- Politics -->
+    <div class="cat-group">
+      <span class="cat-label">Politics</span>
+      <div class="tab" data-sec="relations" onclick="showSection('relations')">🤝 Int'l Relations <span class="badge">NEW</span></div>
+    </div>
+    <!-- Sports -->
+    <div class="cat-group">
+      <span class="cat-label">Sports</span>
+      <div class="tab" data-sec="cricket" onclick="showSection('cricket')">🏏 Cricket <span class="badge">NEW</span></div>
+      <div class="tab" data-sec="olympics" onclick="showSection('olympics')">🥇 Olympics <span class="badge">NEW</span></div>
+    </div>
+    <!-- More -->
+    <div class="cat-group">
+      <span class="cat-label">More</span>
+      <div class="tab" data-sec="bookmarks" onclick="showSection('bookmarks')">🔖 Bookmarks</div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ===================== HOME ===================== -->
+<div id="sec-home" class="section-content">
+  <div class="hero">
+    <h1>Bharat Knowledge Hub — Extended</h1>
+    <p>Five powerful new sections added: India Geography, World Geography, Science & Technology, International Relations, and Sports. Explore Bharat in every dimension.</p>
+    <div class="hero-stats">
+      <div><div class="hstat-num">36</div><div class="hstat-label">States & UTs</div></div>
+      <div><div class="hstat-num">7</div><div class="hstat-label">Major Rivers</div></div>
+      <div><div class="hstat-num">130+</div><div class="hstat-label">ISRO Missions</div></div>
+      <div><div class="hstat-num">195</div><div class="hstat-label">Countries Mapped</div></div>
+      <div><div class="hstat-num">35</div><div class="hstat-label">Olympic Medals</div></div>
+    </div>
+  </div>
+  <div class="section-head"><h2>🔥 New Sections</h2></div>
+  <div class="grid-4">
+    <div class="card" onclick="showSection('india-geo')"><span class="card-icon">🗺️</span><h3>India Geography</h3><p>Rivers, mountains, national parks, states with interactive SVG map.</p><div class="card-tags"><span class="tag tag-green">Interactive Map</span></div></div>
+    <div class="card" onclick="showSection('world-geo')"><span class="card-icon">🌍</span><h3>World Geography</h3><p>195 countries, continents, oceans, capitals, economies.</p><div class="card-tags"><span class="tag tag-blue">195 Countries</span></div></div>
+    <div class="card" onclick="showSection('science')"><span class="card-icon">🚀</span><h3>Science & Tech</h3><p>ISRO missions, Chandrayaan, Mangalyaan, nuclear, innovation timeline.</p><div class="card-tags"><span class="tag tag-teal">ISRO · Nuclear</span></div></div>
+    <div class="card" onclick="showSection('relations')"><span class="card-icon">🤝</span><h3>Int'l Relations</h3><p>India's relations with every major country — trade, treaties, diplomacy.</p><div class="card-tags"><span class="tag tag-gold">World Map</span></div></div>
+    <div class="card" onclick="showSection('cricket')"><span class="card-icon">🏏</span><h3>Cricket</h3><p>Test, ODI, T20, IPL teams, players, stats, world cups.</p><div class="card-tags"><span class="tag tag-red">IPL · WC</span></div></div>
+    <div class="card" onclick="showSection('olympics')"><span class="card-icon">🥇</span><h3>Olympics</h3><p>India's medal history, athletes, sports categories since 1900.</p><div class="card-tags"><span class="tag tag-gold">35 Medals</span></div></div>
+  </div>
+</div>
+
+<!-- ===================== INDIA GEOGRAPHY ===================== -->
+<div id="sec-india-geo" class="section-content" style="display:none">
+  <div class="section-head"><h2>🗺️ India Geography</h2><span class="cnt">36 States & UTs</span></div>
+
+  <div class="filter-bar" id="geo-filter">
+    <button class="filter-btn active" onclick="filterGeo('all',this)">All</button>
+    <button class="filter-btn" onclick="filterGeo('rivers',this)">🌊 Rivers</button>
+    <button class="filter-btn" onclick="filterGeo('mountains',this)">⛰️ Mountains</button>
+    <button class="filter-btn" onclick="filterGeo('parks',this)">🌿 National Parks</button>
+    <button class="filter-btn" onclick="filterGeo('states',this)">🏙️ States</button>
+    <button class="filter-btn" onclick="filterGeo('islands',this)">🏝️ Islands</button>
+  </div>
+
+  <!-- SVG India Map -->
+  <div class="map-container" id="india-map-container">
+    <svg viewBox="0 0 500 580" xmlns="http://www.w3.org/2000/svg" id="india-svg">
+      <defs>
+        <filter id="glow"><feGaussianBlur stdDeviation="2" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <!-- Simplified India silhouette -->
+      <path class="india-state" id="state-j&k" d="M180,30 L220,25 L260,35 L270,60 L250,80 L220,75 L195,85 L175,70 L165,50 Z" onclick="openGeoItem('jk')" title="Jammu & Kashmir"/>
+      <path class="india-state" id="state-himachal" d="M220,75 L250,80 L260,95 L240,105 L215,100 L205,88 Z" onclick="openGeoItem('hp')"/>
+      <path class="india-state" id="state-punjab" d="M175,70 L195,85 L205,88 L200,110 L175,115 L158,100 L162,80 Z" onclick="openGeoItem('pb')"/>
+      <path class="india-state" id="state-uttarakhand" d="M240,105 L270,95 L285,115 L265,130 L240,125 L225,112 Z" onclick="openGeoItem('uk')"/>
+      <path class="india-state" id="state-up" d="M200,110 L240,125 L265,130 L280,155 L260,170 L220,175 L190,160 L175,135 L175,115 Z" onclick="openGeoItem('up')"/>
+      <path class="india-state" id="state-rajasthan" d="M130,100 L175,115 L175,135 L165,170 L140,185 L110,175 L95,150 L105,120 Z" onclick="openGeoItem('rj')"/>
+      <path class="india-state" id="state-gujarat" d="M80,175 L110,175 L140,185 L145,215 L125,235 L95,240 L70,220 L68,195 Z" onclick="openGeoItem('gj')"/>
+      <path class="india-state" id="state-mp" d="M165,170 L220,175 L245,185 L250,215 L225,230 L195,235 L165,225 L145,215 L140,185 Z" onclick="openGeoItem('mp')"/>
+      <path class="india-state" id="state-bihar" d="M265,130 L300,130 L315,150 L305,170 L280,175 L260,170 Z" onclick="openGeoItem('br')"/>
+      <path class="india-state" id="state-wb" d="M305,170 L330,160 L345,180 L340,210 L315,220 L300,200 L295,180 Z" onclick="openGeoItem('wb')"/>
+      <path class="india-state" id="state-jharkhand" d="M280,175 L305,170 L300,200 L275,205 L260,190 L260,170 Z" onclick="openGeoItem('jh')"/>
+      <path class="india-state" id="state-odisha" d="M295,200 L315,220 L320,250 L295,260 L270,245 L265,215 L275,205 Z" onclick="openGeoItem('od')"/>
+      <path class="india-state" id="state-maharashtra" d="M145,215 L195,235 L225,230 L240,255 L220,275 L185,280 L155,270 L130,250 L125,235 Z" onclick="openGeoItem('mh')"/>
+      <path class="india-state" id="state-cg" d="M250,215 L280,215 L295,240 L285,265 L260,270 L240,255 Z" onclick="openGeoItem('cg')"/>
+      <path class="india-state" id="state-telangana" d="M220,275 L250,265 L265,280 L255,305 L230,315 L210,300 Z" onclick="openGeoItem('tg')"/>
+      <path class="india-state" id="state-ap" d="M255,305 L285,295 L305,315 L295,340 L265,350 L240,335 L230,315 Z" onclick="openGeoItem('ap')"/>
+      <path class="india-state" id="state-karnataka" d="M165,295 L210,300 L230,315 L240,335 L215,355 L185,360 L160,340 L148,315 Z" onclick="openGeoItem('ka')"/>
+      <path class="india-state" id="state-kerala" d="M165,355 L185,360 L190,390 L175,420 L155,425 L145,400 L148,370 Z" onclick="openGeoItem('kl')"/>
+      <path class="india-state" id="state-tn" d="M215,355 L245,355 L265,370 L260,400 L235,420 L205,415 L185,390 L190,370 L215,365 Z" onclick="openGeoItem('tn')"/>
+      <path class="india-state" id="state-assam" d="M340,155 L375,150 L390,165 L380,185 L355,190 L340,180 Z" onclick="openGeoItem('as')"/>
+      <path class="india-state" id="state-ne" d="M375,150 L405,145 L415,165 L400,180 L380,185 L390,165 Z" onclick="openGeoItem('ne')"/>
+      <!-- Major Rivers -->
+      <path class="india-river" d="M260,60 L255,90 L245,120 L235,150 L225,175 L215,200" stroke-dasharray="none" opacity=".8"/>
+      <path class="india-river" d="M265,130 L270,155 L265,175 L255,200 L240,230" opacity=".7"/>
+      <path class="india-river" d="M285,115 L290,140 L300,165 L310,190 L320,215" opacity=".6"/>
+      <path class="india-river" d="M200,200 L195,230 L190,260 L185,295 L180,330 L170,370 L162,410" stroke="#2979FF" opacity=".9" stroke-width="2"/>
+      <!-- Mountain ranges -->
+      <ellipse class="india-mountain" cx="230" cy="55" rx="60" ry="18" opacity=".3"/>
+      <text x="225" y="58" fill="var(--text3)" font-size="8" text-anchor="middle">Himalayas</text>
+      <text x="135" y="128" fill="var(--text3)" font-size="7" text-anchor="middle">Aravalli</text>
+      <text x="150" y="300" fill="var(--text3)" font-size="7" text-anchor="middle">W. Ghats</text>
+      <text x="300" y="295" fill="var(--text3)" font-size="7" text-anchor="middle">E. Ghats</text>
+      <!-- Labels -->
+      <text x="220" y="150" fill="var(--text2)" font-size="7" text-anchor="middle">UP</text>
+      <text x="150" y="152" fill="var(--text2)" font-size="7" text-anchor="middle">RAJ</text>
+      <text x="100" y="208" fill="var(--text2)" font-size="7" text-anchor="middle">GUJ</text>
+      <text x="197" y="208" fill="var(--text2)" font-size="7" text-anchor="middle">MP</text>
+      <text x="192" y="258" fill="var(--text2)" font-size="7" text-anchor="middle">MH</text>
+      <text x="267" y="242" fill="var(--text2)" font-size="7" text-anchor="middle">CG</text>
+      <text x="295" y="225" fill="var(--text2)" font-size="7" text-anchor="middle">OD</text>
+      <text x="322" y="188" fill="var(--text2)" font-size="6" text-anchor="middle">WB</text>
+      <text x="200" y="330" fill="var(--text2)" font-size="7" text-anchor="middle">KA</text>
+      <text x="165" y="395" fill="var(--text2)" font-size="6" text-anchor="middle">KL</text>
+      <text x="232" y="390" fill="var(--text2)" font-size="6" text-anchor="middle">TN</text>
+      <!-- Legend -->
+    </svg>
+    <div class="map-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:rgba(255,107,0,.4)"></div>State</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>River</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--text3)"></div>Mountain</div>
+      <div class="legend-item" style="font-style:italic;color:var(--text3)">Click any state for details</div>
+    </div>
+  </div>
+
+  <div class="grid-3" id="india-geo-grid"></div>
+</div>
+
+<!-- ===================== WORLD GEOGRAPHY ===================== -->
+<div id="sec-world-geo" class="section-content" style="display:none">
+  <div class="section-head"><h2>🌍 World Geography</h2><span class="cnt">7 Continents · 195 Countries</span></div>
+  <div class="filter-bar" id="continent-filter">
+    <button class="filter-btn active" onclick="filterContinent('all',this)">All Continents</button>
+    <button class="filter-btn" onclick="filterContinent('asia',this)">🌏 Asia</button>
+    <button class="filter-btn" onclick="filterContinent('europe',this)">🇪🇺 Europe</button>
+    <button class="filter-btn" onclick="filterContinent('americas',this)">🌎 Americas</button>
+    <button class="filter-btn" onclick="filterContinent('africa',this)">🌍 Africa</button>
+    <button class="filter-btn" onclick="filterContinent('oceania',this)">🌊 Oceania</button>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card"><span class="stat-num">195</span><div class="stat-label">Countries</div></div>
+    <div class="stat-card"><span class="stat-num">7</span><div class="stat-label">Continents</div></div>
+    <div class="stat-card"><span class="stat-num">5</span><div class="stat-label">Oceans</div></div>
+    <div class="stat-card"><span class="stat-num">8B+</span><div class="stat-label">World Population</div></div>
+  </div>
+  <div class="grid-3" id="world-geo-grid"></div>
+</div>
+
+<!-- ===================== SCIENCE & TECH ===================== -->
+<div id="sec-science" class="section-content" style="display:none">
+  <div class="section-head"><h2>🚀 Science & Technology</h2></div>
+  <div class="filter-bar" id="sci-filter">
+    <button class="filter-btn active" onclick="filterSci('all',this)">All</button>
+    <button class="filter-btn" onclick="filterSci('isro',this)">🛸 ISRO Missions</button>
+    <button class="filter-btn" onclick="filterSci('nuclear',this)">⚛️ Nuclear</button>
+    <button class="filter-btn" onclick="filterSci('innovation',this)">💡 Innovation</button>
+    <button class="filter-btn" onclick="filterSci('space',this)">🌌 Space</button>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card"><span class="stat-num">130+</span><div class="stat-label">ISRO Missions</div></div>
+    <div class="stat-card"><span class="stat-num">#40</span><div class="stat-label">Innovation Index</div></div>
+    <div class="stat-card"><span class="stat-num">1974</span><div class="stat-label">First Nuclear Test</div></div>
+    <div class="stat-card"><span class="stat-num">3rd</span><div class="stat-label">Space Nation</div></div>
+  </div>
+  <div class="section-head" style="margin-top:1rem"><h2>🛸 ISRO Mission Timeline</h2></div>
+  <div id="isro-timeline"></div>
+  <div class="section-head"><h2>💡 Innovation & Technology</h2></div>
+  <div class="grid-3" id="sci-grid"></div>
+</div>
+
+<!-- ===================== INTERNATIONAL RELATIONS ===================== -->
+<div id="sec-relations" class="section-content" style="display:none">
+  <div class="section-head"><h2>🤝 International Relations</h2><span class="cnt">India's Global Position</span></div>
+  <div class="filter-bar" id="rel-filter">
+    <button class="filter-btn active" onclick="filterRel('all',this)">All Countries</button>
+    <button class="filter-btn" onclick="filterRel('ally',this)">🟢 Allies</button>
+    <button class="filter-btn" onclick="filterRel('partner',this)">🔵 Partners</button>
+    <button class="filter-btn" onclick="filterRel('tension',this)">🔴 Tensions</button>
+    <button class="filter-btn" onclick="filterRel('trade',this)">🟡 Trade Partners</button>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card"><span class="stat-num">5th</span><div class="stat-label">Largest Economy</div></div>
+    <div class="stat-card"><span class="stat-num">G20</span><div class="stat-label">Presidency 2023</div></div>
+    <div class="stat-card"><span class="stat-num">$776B</span><div class="stat-label">Total Trade 2023</div></div>
+    <div class="stat-card"><span class="stat-num">188</span><div class="stat-label">Diplomatic Missions</div></div>
+  </div>
+  <div class="grid-3" id="relations-grid"></div>
+</div>
+
+<!-- ===================== CRICKET ===================== -->
+<div id="sec-cricket" class="section-content" style="display:none">
+  <div class="section-head"><h2>🏏 Cricket</h2><span class="cnt">India's Favourite Sport</span></div>
+  <div class="filter-bar" id="cricket-filter">
+    <button class="filter-btn active" onclick="filterCricket('players',this)">🧑 Top Players</button>
+    <button class="filter-btn" onclick="filterCricket('ipl',this)">🏆 IPL Teams</button>
+    <button class="filter-btn" onclick="filterCricket('worldcup',this)">🌍 World Cups</button>
+    <button class="filter-btn" onclick="filterCricket('records',this)">📊 Records</button>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card"><span class="stat-num">2</span><div class="stat-label">World Cup Titles (ODI)</div></div>
+    <div class="stat-card"><span class="stat-num">2</span><div class="stat-label">T20 World Cups</div></div>
+    <div class="stat-card"><span class="stat-num">100</span><div class="stat-label">Sachin's Test Centuries</div></div>
+    <div class="stat-card"><span class="stat-num">10</span><div class="stat-label">IPL Teams</div></div>
+  </div>
+  <div id="cricket-content"></div>
+</div>
+
+<!-- ===================== OLYMPICS ===================== -->
+<div id="sec-olympics" class="section-content" style="display:none">
+  <div class="section-head"><h2>🥇 India at the Olympics</h2><span class="cnt">Since 1900</span></div>
+  <div class="filter-bar" id="olympic-filter">
+    <button class="filter-btn active" onclick="filterOlympics('all',this)">All Medals</button>
+    <button class="filter-btn" onclick="filterOlympics('gold',this)">🥇 Gold</button>
+    <button class="filter-btn" onclick="filterOlympics('silver',this)">🥈 Silver</button>
+    <button class="filter-btn" onclick="filterOlympics('bronze',this)">🥉 Bronze</button>
+    <button class="filter-btn" onclick="filterOlympics('hockey',this)">🏑 Hockey</button>
+    <button class="filter-btn" onclick="filterOlympics('shooting',this)">🎯 Shooting</button>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card"><span class="stat-num medal-gold">10</span><div class="stat-label">Gold Medals</div></div>
+    <div class="stat-card"><span class="stat-num medal-silver">9</span><div class="stat-label">Silver Medals</div></div>
+    <div class="stat-card"><span class="stat-num medal-bronze">16</span><div class="stat-label">Bronze Medals</div></div>
+    <div class="stat-card"><span class="stat-num">35</span><div class="stat-label">Total Medals</div></div>
+  </div>
+  <div class="grid-3" id="olympics-grid"></div>
+</div>
+
+<!-- BOOKMARKS -->
+<div id="sec-bookmarks" class="section-content" style="display:none">
+  <div class="section-head"><h2>🔖 Bookmarks</h2></div>
+  <div id="bookmarks-content"></div>
+</div>
+
+</div><!-- end .main -->
+
+<!-- DETAIL OVERLAY -->
+<div class="detail-overlay" id="detailOverlay">
+  <div class="detail-panel">
+    <button class="detail-close" onclick="closeDetail()">✕</button>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div style="text-align:center;padding:2.5rem 1rem 1.5rem;border-top:1px solid var(--border);margin-top:3rem">
+  <div style="font-size:1.5rem;margin-bottom:.5rem">🪔</div>
+  <div style="font-size:.9rem;color:var(--text2)">Bharat Knowledge Hub — Extended Edition</div>
+  <div style="font-size:.8rem;color:var(--text3);margin-top:.25rem">Developed with ❤️ by <strong style="color:var(--primary)">Subhadeep Roy</strong></div>
+  <a href="https://bharat-knowledge-hub.netlify.app/" target="_blank" style="font-size:.75rem;color:var(--text3);text-decoration:none;display:inline-block;margin-top:.375rem">bharat-knowledge-hub.netlify.app</a>
+  <div style="font-size:.7rem;color:var(--text3);margin-top:.5rem;opacity:.6">© Subhadeep Roy · All Rights Reserved</div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+
+// ---- INDIA GEOGRAPHY DATA ----
+const INDIA_GEO = [
+  // RIVERS
+  {id:'ganga',cat:'rivers',icon:'🌊',name:'River Ganga (Ganges)',state:'Uttarakhand → Bay of Bengal',
+   length:'2,525 km',origin:'Gangotri Glacier, Uttarakhand',tributaries:['Yamuna','Ghaghra','Gandak','Kosi','Son'],
+   summary:'The most sacred river in India, originating at Gangotri glacier at 3,892m. The Ganga sustains over 400 million people and its basin covers 26% of India\'s landmass. It is declared India\'s National River.',
+   facts:['Discharges 16,648 m³/s into the Bay of Bengal','Home to the endangered Gangetic dolphin','Sacred in Hinduism, Buddhism, and Jainism','The Ganga Action Plan (1985) aimed to reduce pollution'],
+   tag:'tag-blue'},
+  {id:'yamuna',cat:'rivers',icon:'🌊',name:'River Yamuna',state:'Yamunotri → Prayagraj',
+   length:'1,376 km',origin:'Yamunotri Glacier, Uttarkashi',tributaries:['Chambal','Betwa','Ken','Tons'],
+   summary:'The largest tributary of the Ganga. The Yamuna flows through Delhi and Agra (where the Taj Mahal stands on its banks). The Triveni Sangam at Prayagraj where Ganga, Yamuna, and the mythical Saraswati meet is one of the holiest spots in India.',
+   facts:['The Taj Mahal stands on the banks of the Yamuna','Delhi\'s primary water source','Home to the Yamuna Expressway — one of India\'s longest highways','Highly polluted through Delhi due to industrial effluents'],
+   tag:'tag-blue'},
+  {id:'brahmaputra',cat:'rivers',icon:'🌊',name:'River Brahmaputra',state:'Tibet → Bangladesh',
+   length:'2,900 km',origin:'Chemayungdung Glacier, Tibet',tributaries:['Subansiri','Kameng','Manas','Dhansiri'],
+   summary:'One of the world\'s great rivers, originating in Tibet as the Yarlung Tsangpo. It enters India through Arunachal Pradesh, cuts through Assam\'s plains, and enters Bangladesh. The river is male (Brahmaputra = son of Brahma) — one of the few male-gendered rivers in India.',
+   facts:['World\'s highest navigable river at some points','Creates the world\'s largest river island — Majuli in Assam','Annual floods deposit rich alluvial soil in Assam','Carries the highest silt load of any major river'],
+   tag:'tag-blue'},
+  {id:'godavari',cat:'rivers',icon:'🌊',name:'River Godavari',state:'Maharashtra → Bay of Bengal',
+   length:'1,465 km',origin:'Trimbakeshwar, Nashik, Maharashtra',tributaries:['Indravati','Pranhita','Manjra','Wardha'],
+   summary:'Called the "Dakshina Ganga" (Ganges of the South), the Godavari is the longest river in peninsular India. It originates just 80km from the Arabian Sea but flows east across the Deccan plateau to discharge into the Bay of Bengal.',
+   facts:['Second longest river in India after the Indus','Pushkaram festival held every 12 years at the river','Papikondalu gorge — one of India\'s most scenic river gorges','Rich in minerals — iron, copper and zinc found in its basin'],
+   tag:'tag-blue'},
+  {id:'krishna',cat:'rivers',icon:'🌊',name:'River Krishna',state:'Maharashtra → Bay of Bengal',
+   length:'1,400 km',origin:'Mahabaleshwar, Western Ghats',tributaries:['Bhima','Tungabhadra','Musi','Ghataprabha'],
+   summary:'The second longest east-flowing river in peninsular India. The Krishna basin covers Karnataka, Andhra Pradesh, Telangana, and Maharashtra. The Krishna-Godavari basin dispute between states was one of India\'s longest inter-state water disputes.',
+   facts:['The Tungabhadra joins Krishna at Hampi — the Vijayanagara capital','Nagarjuna Sagar dam on Krishna is one of Asia\'s largest','The delta of Krishna and Godavari is one of India\'s most fertile regions','Source of irrigation for 4.5 million hectares of farmland'],
+   tag:'tag-blue'},
+  // MOUNTAINS
+  {id:'himalaya',cat:'mountains',icon:'⛰️',name:'Himalayas',state:'J&K to Arunachal Pradesh',
+   length:'2,400 km',origin:'Collision of Indian and Eurasian tectonic plates (50 million years ago)',tributaries:['Greater Himalayas','Lesser Himalayas','Siwalik Hills'],
+   summary:'The youngest and highest mountain range in the world, still rising ~5mm per year due to tectonic activity. The Himalayas contain 109 of the world\'s 109 peaks above 7,200m and are the source of most of India\'s major rivers.',
+   facts:['Mt. Kangchenjunga (8,586m) — India\'s highest peak','Contains 15,000+ glaciers supplying 500 billion cubic metres of water annually','Acts as a climatic barrier protecting India from cold Siberian winds','Home to snow leopard, red panda, and Himalayan black bear'],
+   tag:'tag-gold'},
+  {id:'western_ghats',cat:'mountains',icon:'⛰️',name:'Western Ghats (Sahyadri)',state:'Gujarat to Kerala',
+   length:'1,600 km',origin:'Ancient geological formation, pre-dating Himalayas',tributaries:['Cardamom Hills','Nilgiris','Anamalai Hills'],
+   summary:'A UNESCO World Heritage Site, the Western Ghats are older than the Himalayas and one of the world\'s 8 hottest biodiversity hotspots. They receive heavy monsoon rainfall, creating diverse ecosystems.',
+   facts:['Receives 3,000-4,000mm of rainfall annually','Home to 5,000+ species of flowering plants, 139 mammal species','Source of major peninsular rivers: Godavari, Krishna, Kaveri','Cardamom, pepper, coffee, and tea plantations thrive here'],
+   tag:'tag-gold'},
+  {id:'aravalli',cat:'mountains',icon:'⛰️',name:'Aravalli Range',state:'Gujarat to Delhi',
+   length:'800 km',origin:'2.5 billion years old — one of the world\'s oldest mountain ranges',tributaries:['Guru Shikhar peak (1,722m)','Nakki Lake','Abu Road'],
+   summary:'The Aravalli range is among the oldest fold mountain ranges in the world. It separates the Thar Desert (west) from the fertile Gangetic plains (east) and was historically a barrier to westward desert expansion.',
+   facts:['Guru Shikhar in Mt. Abu (1,722m) is the highest peak','Provides Delhi\'s Aravalli Biodiversity Park','Has prevented the Thar Desert from expanding eastward for millennia','Ancient trade routes between north and south India ran through its passes'],
+   tag:'tag-gold'},
+  // NATIONAL PARKS
+  {id:'jim_corbett',cat:'parks',icon:'🌿',name:'Jim Corbett National Park',state:'Uttarakhand',
+   length:'520 km²',origin:'Established 1936 (India\'s first national park)',tributaries:['Ramganga river','Dhikala zone','Bijrani zone'],
+   summary:'India\'s oldest and most celebrated national park, established in 1936 as Hailey National Park. Renamed after hunter-turned-conservationist Jim Corbett. Famous for Bengal tiger sightings and diverse birdlife.',
+   facts:['Home to 260 tigers (highest tiger density in India)','Over 650 bird species — a birdwatcher\'s paradise','Dhikala zone offers the best wildlife viewing','Named after Jim Corbett who shot the Champawat tigress'],
+   tag:'tag-green'},
+  {id:'sundarbans',cat:'parks',icon:'🌿',name:'Sundarbans National Park',state:'West Bengal',
+   length:'1,330 km²',origin:'Established 1984; UNESCO World Heritage Site 1987',tributaries:['Ganges Delta','Hooghly river','Bay of Bengal'],
+   summary:'The world\'s largest mangrove forest and home to the Royal Bengal Tiger. The Sundarbans spreads across India and Bangladesh. The tigers here are unique — they swim between islands and have been known to attack fishermen.',
+   facts:['Only mangrove-dwelling tiger population in the world','Home to saltwater crocodile, Irrawaddy dolphin, and Gangetic dolphin','The trees have aerial roots (pneumatophores) for breathing in waterlogged soil','UNESCO Biosphere Reserve since 1989'],
+   tag:'tag-green'},
+  {id:'kaziranga',cat:'parks',icon:'🌿',name:'Kaziranga National Park',state:'Assam',
+   length:'858 km²',origin:'Established 1905; UNESCO World Heritage Site 1985',tributaries:['Brahmaputra river','Diphlu river'],
+   summary:'Home to two-thirds of the world\'s one-horned rhinoceros population. Kaziranga also has the world\'s highest density of tigers. The annual Brahmaputra floods, though seemingly destructive, actually maintain the grassland ecosystem.',
+   facts:['2,613 one-horned rhinos (2022 census)','118 tigers per 100 km² — world\'s highest tiger density','Annual floods submerge 70% of the park, animals swim to Karbi hills','Elephant safari through the tall elephant grass is iconic'],
+   tag:'tag-green'},
+  // STATES
+  {id:'maharashtra',cat:'states',icon:'🏙️',name:'Maharashtra',state:'Western India',
+   length:'307,713 km²',origin:'1 May 1960 (Maharashtra Day)',tributaries:['Mumbai (Capital)','Pune','Nagpur'],
+   summary:'India\'s second-largest state by area and richest by GDP. Home to Mumbai (Bollywood, financial capital), the ancient Ajanta & Ellora caves (UNESCO), and the IT hub Pune. Maharashtra produces 15% of India\'s GDP.',
+   facts:['GDP: ₹32 lakh crore (largest state GDP)','Home to Bollywood — world\'s largest film industry by output','Ajanta & Ellora caves: UNESCO World Heritage Sites','Maharashtra was part of the Maratha Empire (1674-1818)'],
+   tag:'tag-purple'},
+  {id:'rajasthan',cat:'states',icon:'🏙️',name:'Rajasthan',state:'Northwest India',
+   length:'342,239 km²',origin:'Largest Indian state by area — formed 30 March 1949',tributaries:['Jaipur (Capital)','Jodhpur','Udaipur','Jaisalmer'],
+   summary:'India\'s largest state by area and a jewel of Indian heritage. The "Land of Kings" is home to magnificent forts, palaces, the Thar Desert, and the Aravalli mountains. Rajasthan\'s forts and palaces are UNESCO World Heritage Sites.',
+   facts:['Contains the Thar Desert — world\'s 9th largest hot desert','Amber Fort, Mehrangarh, Jaisalmer Fort — UNESCO listed','Pushkar Lake — one of the world\'s 5 sacred lakes','Rajasthan receives less than 300mm rainfall annually'],
+   tag:'tag-purple'},
+  // ISLANDS
+  {id:'andaman',cat:'islands',icon:'🏝️',name:'Andaman & Nicobar Islands',state:'Bay of Bengal',
+   length:'8,249 km²',origin:'350 islands; Union Territory since 1956',tributaries:['Port Blair (Capital)','Havelock Island','Neil Island'],
+   summary:'A stunning archipelago of 350+ islands in the Bay of Bengal, just 150km from the Andaman Sea coast of Myanmar. The islands have pristine beaches, coral reefs, and the indigenous Sentinelese — one of the last uncontacted peoples on earth.',
+   facts:['Cellular Jail (Kala Pani) — where British imprisoned freedom fighters','Sentinelese of North Sentinel Island remain uncontacted by choice','Part of the Indo-Australian tectonic plate — volcanically active','Coral reefs here are among Asia\'s most biodiverse'],
+   tag:'tag-teal'}
+];
+
+// ---- WORLD GEOGRAPHY DATA ----
+const WORLD_GEO = [
+  {id:'usa',icon:'🇺🇸',name:'United States of America',continent:'americas',capital:'Washington D.C.',population:'335 million',economy:'$25.4 trillion GDP (largest)',
+   summary:'The world\'s largest economy and military superpower. A federation of 50 states with a history of immigration, innovation, and global influence. Home to Silicon Valley, NASA, and Hollywood.',
+   facts:['Largest economy by nominal GDP','Permanent member of UN Security Council','Leader in space exploration — first moon landing 1969','World\'s largest military budget'],relation:'partner'},
+  {id:'china',icon:'🇨🇳',name:'China',continent:'asia',capital:'Beijing',population:'1.4 billion',economy:'$17.7 trillion GDP (2nd largest)',
+   summary:'The world\'s most populous country and 2nd largest economy. China shares a 3,488km disputed border with India (LAC) and is both India\'s largest trading partner and a geopolitical rival.',
+   facts:['India\'s largest trading partner ($136 billion trade 2022)','Disputed border — Galwan Valley clash 2020','One Belt One Road (BRI) competes with India\'s influence','Member of BRICS, SCO, and the UN Security Council'],relation:'tension'},
+  {id:'usa2',icon:'🇷🇺',name:'Russia',continent:'europe',capital:'Moscow',population:'144 million',economy:'$2.2 trillion GDP',
+   summary:'India\'s longest-standing strategic partner and defence supplier. India imports ~60% of its defence equipment from Russia. Relations strained after Ukraine invasion due to Western pressure on India.',
+   facts:['Supplies Brahmos missile, S-400 system, MiG jets to India','India abstained in UN votes on Ukraine — strategic balance','Trade in rupee-ruble settled independently of SWIFT','Russia and India cooperate through SCO and BRICS'],relation:'ally'},
+  {id:'pakistan',icon:'🇵🇰',name:'Pakistan',continent:'asia',capital:'Islamabad',population:'230 million',economy:'$348 billion GDP',
+   summary:'India\'s western neighbour with a complex history since the 1947 partition. Three major wars (1947, 1965, 1971), the Kargil conflict (1999), and ongoing cross-border terrorism define the relationship.',
+   facts:['Three wars fought: 1947, 1965, 1971','The Line of Control (LoC) in Kashmir is a disputed ceasefire line','Pakistan-sponsored terrorism remains a major concern','SAARC meetings suspended due to diplomatic tensions'],relation:'tension'},
+  {id:'japan',icon:'🇯🇵',name:'Japan',continent:'asia',capital:'Tokyo',population:'125 million',economy:'$4.2 trillion GDP (3rd largest)',
+   summary:'One of India\'s closest strategic partners in the Indo-Pacific. Japan is the largest investor in India\'s infrastructure (Bullet Train project) and a founding member of the Quad with India, US, and Australia.',
+   facts:['₹1.08 lakh crore investment in Mumbai-Ahmedabad Bullet Train','Founding Quad member — countering Chinese dominance','Japan Self-Defence Forces conduct joint exercises with India','Strategic partnership established 2000, upgraded to special 2014'],relation:'ally'},
+  {id:'usa3',icon:'🇺🇸',name:'United States',continent:'americas',capital:'Washington D.C.',population:'335 million',economy:'$25.4 trillion',
+   summary:'India-US relations transformed from Cold War estrangement to a "defining partnership." The 2008 civil nuclear deal was historic. Today they cooperate in defence, technology, space, and the Quad.',
+   facts:['3.4 million Indian-Americans — largest diaspora community','Defence deals worth $20+ billion since 2008','iCET — initiative for critical and emerging technology','India-US trade: $190 billion (2022-23)'],relation:'partner'},
+  {id:'france',icon:'🇫🇷',name:'France',continent:'europe',capital:'Paris',population:'68 million',economy:'$2.9 trillion GDP',
+   summary:'France and India share a "strategic partnership" since 1998. France supports India\'s permanent UNSC membership and is a major defence supplier (Rafale jets). Both are nuclear powers outside the NPT.',
+   facts:['36 Rafale fighter jets purchased ₹59,000 crore','France supports India\'s UNSC permanent membership','Indian Ocean cooperation — France has territories in Indian Ocean','Cultural ties through Alliance Française in 12 Indian cities'],relation:'ally'},
+  {id:'germany',icon:'🇩🇪',name:'Germany',continent:'europe',capital:'Berlin',population:'84 million',economy:'$4.1 trillion GDP',
+   summary:'Germany is India\'s largest European trading partner. The Strategic Partnership covers green energy, digitization, and urban development. Siemens, Bosch, and Volkswagen have major Indian operations.',
+   facts:['Bilateral trade: €33 billion','250+ German companies operate in India','Green Hydrogen Partnership signed 2021','200,000+ Indians in Germany — growing diaspora'],relation:'partner'},
+  {id:'brazil',icon:'🇧🇷',name:'Brazil',continent:'americas',capital:'Brasília',population:'215 million',economy:'$2.1 trillion GDP',
+   summary:'Brazil and India are both major emerging economies and BRICS partners. Both advocate for Global South interests and reform of international institutions.',
+   facts:['BRICS founding member — India-Brazil aligned on global governance','India-Brazil trade: $12 billion','Both countries are megadiverse — top 5 biodiversity nations','Cultural ties through yoga and Indian cuisine popularity in Brazil'],relation:'partner'},
+  {id:'israel',icon:'🇮🇱',name:'Israel',continent:'asia',capital:'Jerusalem',population:'9.5 million',economy:'$540 billion GDP',
+   summary:'India normalized relations with Israel in 1992. Today they are strategic partners in defence and agriculture. Israel is India\'s largest defence supplier after Russia and the US.',
+   facts:['Defence cooperation: Barak missiles, Heron drones, Spyder systems','Agricultural cooperation — drip irrigation technology shared with India','India abstained on Israel Gaza votes in UNGA (2023)','Israel was India\'s 3rd largest defence supplier (2022)'],relation:'partner'},
+  {id:'australia',icon:'🇦🇺',name:'Australia',continent:'oceania',capital:'Canberra',population:'26 million',economy:'$1.7 trillion GDP',
+   summary:'Australia and India are Quad members and have a Comprehensive Strategic Partnership. The India-Australia ECTA (free trade agreement) came into force in 2022.',
+   facts:['Quad founding member — joint military exercises','ECTA signed 2022 — tariff reduction on goods','Australia supplies uranium to India for civilian nuclear use','Indian students: largest international student group in Australia'],relation:'ally'},
+  {id:'saudi',icon:'🇸🇦',name:'Saudi Arabia',continent:'asia',capital:'Riyadh',population:'36 million',economy:'$1.1 trillion GDP',
+   summary:'Saudi Arabia and India have strong historical ties through trade and the massive Indian diaspora (3 million+). India is Saudi Arabia\'s 2nd largest oil supplier. The I2U2 grouping links India, Israel, UAE, and US.',
+   facts:['3.5 million Indian workers in Saudi Arabia','India imports 18% of its crude oil from Saudi Arabia','Trade: $52 billion (2022-23)','Saudi Vision 2030 includes major Indian infrastructure investments'],relation:'partner'}
+];
+
+// ---- SCIENCE & TECHNOLOGY DATA ----
+const ISRO_MISSIONS = [
+  {id:'aryabhata',name:'Aryabhata',year:1975,type:'satellite',status:'success',icon:'🛰️',desc:'India\'s first satellite launched by Soviet Kosmos-3M rocket from the Soviet Union. Named after the ancient Indian mathematician-astronomer. It studied X-ray astronomy and solar physics.',agency:'ISRO',achievement:'India became only the 11th nation to develop and launch its own satellite.'},
+  {id:'apple',name:'APPLE (Ariane Passenger Payload Experiment)',year:1981,type:'satellite',status:'success',icon:'📡',desc:'India\'s first experimental geostationary communications satellite. Successfully tested communication technologies. Famously transported on a bullock cart to the launch site — a symbol of India\'s humble beginnings.',agency:'ISRO',achievement:'Proved India\'s capability to develop and operate geostationary satellites.'},
+  {id:'insat1b',name:'INSAT-1B',year:1983,type:'satellite',status:'success',icon:'📡',desc:'First fully operational satellite of the INSAT system. Revolutionized telecommunications, TV broadcasting, and weather forecasting across India. Still considered one of Asia\'s largest domestic satellite systems.',agency:'ISRO',achievement:'Enabled Doordarshan to reach all of India; modernized weather forecasting.'},
+  {id:'pslv',name:'PSLV-C1 (First PSLV launch)',year:1994,type:'launch_vehicle',status:'success',icon:'🚀',desc:'First successful launch of India\'s Polar Satellite Launch Vehicle (PSLV). The PSLV went on to become ISRO\'s most reliable workhorse, launching 52 missions with 50 successes.',agency:'ISRO',achievement:'PSLV became the backbone of India\'s space programme and commercial launches.'},
+  {id:'chandrayan1',name:'Chandrayaan-1',year:2008,type:'lunar',status:'success',icon:'🌕',desc:'India\'s first mission to the Moon. Carried 11 scientific instruments from India, USA, UK, Germany, Sweden, and Bulgaria. The Moon Impact Probe (MIP) discovered water molecules on the Moon.',agency:'ISRO',achievement:'Discovery of water/ice on the Moon — one of the most significant space discoveries of the decade.'},
+  {id:'mangalyaan',name:'Mangalyaan (Mars Orbiter Mission)',year:2013,type:'mars',status:'success',icon:'🔴',desc:'India\'s first interplanetary mission to Mars. ISRO became the first agency to reach Mars orbit on its maiden attempt, and India the first Asian nation to do so. Cost only $74 million — less than the movie Gravity.',agency:'ISRO',achievement:'First Asian nation to reach Mars. Cheapest Mars mission ever. Completed in 299 days (record).'},
+  {id:'gslv_mk3',name:'GSLV Mk III (LVM3)',year:2014,type:'launch_vehicle',status:'success',icon:'🚀',desc:'India\'s heaviest and most powerful launch vehicle. Capable of placing 4-tonne satellites in GTO. Named "Fat Boy" by ISRO scientists for its size. Successfully launched Chandrayaan-2 and OneWeb satellites.',agency:'ISRO',achievement:'India achieved self-sufficiency in heavy satellite launches — no longer dependent on foreign launch vehicles.'},
+  {id:'astrosat',name:'AstroSat',year:2015,type:'astronomy',status:'active',icon:'🔭',desc:'India\'s first dedicated multi-wavelength space observatory. Studies celestial objects across UV, optical, and X-ray wavelengths simultaneously — a unique capability no other observatory had at launch.',agency:'ISRO',achievement:'Detected the farthest ultraviolet galaxy ever recorded, 9.3 billion light years away.'},
+  {id:'chandrayan2',name:'Chandrayaan-2',year:2019,type:'lunar',status:'partial',icon:'🌕',desc:'India\'s second lunar mission with an orbiter, lander (Vikram), and rover (Pragyan). The orbiter functions perfectly and has mapped the Moon in detail. The lander crashed during final descent but the mission is 90% successful.',agency:'ISRO',achievement:'Chandrayaan-2 orbiter has generated the highest-resolution maps of the Moon\'s south pole.'},
+  {id:'chandrayan3',name:'Chandrayaan-3',year:2023,type:'lunar',status:'success',icon:'🏆',desc:'India\'s triumphant lunar mission. Vikram lander touched down on 23 August 2023 near the Moon\'s south pole — the first spacecraft ever to land there. Pragyan rover conducted experiments on lunar soil.',agency:'ISRO',achievement:'India became the 4th country to soft-land on the Moon and the 1st to land at the south pole.'},
+  {id:'adityal1',name:'Aditya-L1 (Solar Mission)',year:2023,type:'solar',status:'active',icon:'☀️',desc:'India\'s first dedicated solar observatory. Placed at the Sun-Earth Lagrange point L1, 1.5 million km from Earth. Studies solar corona, solar wind, and space weather that affects Earth\'s satellites and power grids.',agency:'ISRO',achievement:'India became only the 4th country to send a mission to study the Sun, after the US, Japan and ESA.'},
+  {id:'gaganyaan',name:'Gaganyaan (Human Spaceflight)',year:2025,type:'human',status:'planned',icon:'👨‍🚀',desc:'India\'s first human spaceflight programme. Will carry 3 Indian astronauts (Gagannauts) to Low Earth Orbit for 3 days. Test Vehicle missions conducted successfully in 2023. Full crewed mission planned for 2025.',agency:'ISRO',achievement:'India will become the 4th country to send humans to space independently (after USA, Russia, China).'}
+];
+
+const SCI_DATA = [
+  {id:'nuclear',cat:'nuclear',icon:'⚛️',name:'India\'s Nuclear Programme',subtitle:'Peaceful & Strategic Deterrence',
+   summary:'India developed nuclear capability independently after being denied technology by Western nations. India maintains a "No First Use" (NFU) policy and has both civilian and military nuclear programmes.',
+   facts:['Pokhran-I (1974): "Smiling Buddha" — first nuclear test','Pokhran-II (1998): 5 tests — became a declared nuclear state','India maintains ~160-170 nuclear warheads (estimated 2023)','No First Use (NFU) policy officially declared','India signed civil nuclear deals with USA, France, Russia, Australia','BARC (Bhabha Atomic Research Centre) — India\'s premier nuclear research institute'],
+   achievement:'India is one of only 9 countries with nuclear weapons and has maintained NFU policy since 1998.'},
+  {id:'digital',cat:'innovation',icon:'💻',name:'Digital India Revolution',subtitle:'UPI · Aadhaar · CoWIN',
+   summary:'India has built the world\'s most sophisticated digital public infrastructure. UPI processes more transactions than Visa and Mastercard combined in India. Aadhaar biometric ID covers 1.3 billion people.',
+   facts:['UPI: 10 billion transactions/month (2023) — world\'s largest real-time payment system','Aadhaar: 1.35 billion enrolled — world\'s largest biometric database','CoWIN: vaccinated 2.2 billion doses — world\'s largest vaccination platform','India has 3rd largest startup ecosystem (100+ unicorns)','Digital payments grew 50x in 5 years (2017-2022)','Government of India digital services: 1,500+ on DigiLocker'],
+   achievement:'India exported its UPI technology to Singapore, UAE, France, UK, and 20+ other countries.'},
+  {id:'space_comm',cat:'space',icon:'🌐',name:'India\'s Commercial Space Success',subtitle:'104 Satellites in 1 Launch',
+   summary:'ISRO holds the world record for the most satellites launched in a single mission — 104 satellites in PSLV-C37 (2017). India has launched 431 foreign satellites from 34 countries, earning significant foreign exchange.',
+   facts:['PSLV-C37 (2017): 104 satellites — world record','431 foreign satellites launched from 34 countries','Commercial arm: NewSpace India Limited (NSIL)','India\'s space economy: $8 billion; target $40 billion by 2040','PSLV success rate: 96% over 57 missions','India opened private sector space participation (2020)'],
+   achievement:'India\'s space launch cost is 10x cheaper than competitors, making it the preferred launch partner globally.'},
+  {id:'pharma',cat:'innovation',icon:'💊',name:'Pharmacy of the World',subtitle:'Generic Medicines · Vaccines',
+   summary:'India produces 20% of the world\'s generic medicines and supplies 60% of global vaccine demand. Indian pharma companies supply affordable medicines to 200+ countries, saving millions of lives annually.',
+   facts:['Serum Institute of India: world\'s largest vaccine manufacturer by volume','60% of global vaccine supply comes from India','Indian generic medicines saved $73 billion in US healthcare (2017)','COVAXIN (Bharat Biotech): India\'s homegrown COVID-19 vaccine','India exported 200+ million doses to 95 countries (Vaccine Maitri)','FDA-approved pharma plants: 600+ (second only to USA)'],
+   achievement:'India\'s $50 billion pharma industry makes it the 3rd largest by volume and 14th by value globally.'},
+  {id:'defence',cat:'innovation',icon:'🛡️',name:'Defence R&D (DRDO)',subtitle:'Brahmos · Tejas · Akash',
+   summary:'India\'s Defence Research and Development Organisation (DRDO) has developed world-class indigenous systems including the Brahmos supersonic missile, Tejas fighter jet, and Akash air defence system.',
+   facts:['Brahmos: world\'s fastest supersonic cruise missile (Mach 2.8-3.0)','HAL Tejas Mk1A: indigenous 4th+ generation fighter jet','Akash Missile System: short-range air defence with 88% kill probability','DRDO budget: ₹23,264 crore (2023-24)','Pinaka multi-barrel rocket system — sold to Armenia and other nations','Arjun Main Battle Tank: India\'s indigenous MBT'],
+   achievement:'India aims to achieve 70% indigenous defence production by 2027, reducing import dependence from 70% to 30%.'}
+];
+
+// ---- INTERNATIONAL RELATIONS DATA ----
+const RELATIONS_DATA = [
+  {id:'usa',icon:'🇺🇸',name:'United States',rel:'partner',trade:'$190B',agreements:['Defence Framework Agreement','Civil Nuclear Deal 2008','Quad Member','iCET Partnership'],summary:'Comprehensive Global Strategic Partnership since 2005. Despite occasional differences, India-US ties are the most consequential bilateral relationship for the 21st century. India is one of the few countries with a strategic partnership with both the US and Russia.'},
+  {id:'russia',icon:'🇷🇺',name:'Russia',rel:'ally',trade:'$49B',agreements:['S-400 Air Defence System','Brahmos Joint Venture','AK-203 Rifle Production','Kudankulam Nuclear Plant'],summary:'India\'s "all weather friend" and longest-standing strategic partner. Russia has never been hostile to India in the UN Security Council. Despite pressure after Ukraine war, India maintained balanced ties.'},
+  {id:'china',icon:'🇨🇳',name:'China',rel:'tension',trade:'$136B',agreements:['Border Peace Agreements (repeatedly violated)','BRICS Member','SCO Member'],summary:'The most complex relationship — China is simultaneously India\'s largest trading partner and biggest security challenge. Border disputes (LAC) have caused military standoffs in Galwan (2020), Depsang, and Doklam.'},
+  {id:'pakistan',icon:'🇵🇰',name:'Pakistan',rel:'tension',trade:'<$1B',agreements:['Indus Waters Treaty 1960 (under review)','Shimla Agreement 1972'],summary:'No normalization since Uri/Pulwama attacks. India revoked Kashmir\'s special status (Article 370) in 2019. SAARC paralyzed. Cross-border terrorism remains the central issue.'},
+  {id:'japan',icon:'🇯🇵',name:'Japan',rel:'ally',trade:'$20B',agreements:['Quad Member','Japan-India Act East Forum','Bullet Train MOU','ACSA Logistics Agreement'],summary:'Special Strategic and Global Partnership. Japan is India\'s largest bilateral ODA donor. Quad deepens security cooperation. Shinzo Abe was PM Modi\'s closest international ally.'},
+  {id:'france',icon:'🇫🇷',name:'France',rel:'ally',trade:'$15B',agreements:['Rafale Deal (36 aircraft)','UNSC Permanent Seat Support','Space Cooperation','Nuclear Cooperation'],summary:'Oldest bilateral strategic partnership (since 1998). France was among the first to understand India\'s nuclear programme and never joined Western sanctions. Both share values of strategic autonomy.'},
+  {id:'uae',icon:'🇦🇪',name:'UAE',rel:'partner',trade:'$85B',agreements:['CEPA (Free Trade Agreement)','UPI launched in UAE','I2U2 Member','India-UAE IMBL'],summary:'UAE is India\'s 3rd largest trading partner and second largest export destination. 3.5 million Indian diaspora. UPI launched in UAE in 2022. PM Modi received UAE\'s highest civilian award.'},
+  {id:'israel',icon:'🇮🇱',name:'Israel',rel:'partner',trade:'$10B',agreements:['Defence Cooperation MOU','Agriculture Technology','Water Management','Cyber Security'],summary:'Strategic partnership since 1992 normalization. Israel provides advanced military technology unavailable from Western nations. India abstains in UNGA votes on Israeli-Palestinian conflict.'},
+  {id:'uk',icon:'🇬🇧',name:'United Kingdom',rel:'partner',trade:'$36B',agreements:['FTA under negotiation','2030 Roadmap','Defence Technology Cooperation','FCDO Development Partner'],summary:'Comprehensive Strategic Partnership. UK has 1.5 million Indian-origin people (largest South Asian diaspora). Rishi Sunak — Britain\'s first Indian-origin Prime Minister. FTA negotiations ongoing.'},
+  {id:'australia',icon:'🇦🇺',name:'Australia',rel:'ally',trade:'$27B',agreements:['Quad Member','ECTA (Free Trade Agreement)','Critical Minerals Partnership','Uranium Supply Agreement'],summary:'Comprehensive Strategic Partnership and fellow Quad member. Australia-India ties grew dramatically after 2008 when uranium supply was authorized. ECTA entered force January 2023.'},
+  {id:'bangladesh',icon:'🇧🇩',name:'Bangladesh',rel:'partner',trade:'$16B',agreements:['Maitri Setu Bridge','Power Grid Connection','Water Sharing (Teesta pending)','Connectivity Projects'],summary:'Bangladesh is India\'s most important neighbour — 4,156km shared border. India supported Bangladesh\'s liberation in 1971. Sheikh Hasina\'s government (until 2024) maintained warm ties. Teesta water sharing remains contentious.'},
+  {id:'nepal',icon:'🇳🇵',name:'Nepal',rel:'neutral',trade:'$8B',agreements:['Open Border Treaty','Pancheshwar Multipurpose Project','Power Trade Agreement','Ramayana Circuit Tourism'],summary:'Special relationship based on culture, religion, and open borders. Relations have seen turbulence — Nepal briefly adopted a new map claiming Indian territories in 2020. China\'s growing influence in Nepal is a concern for India.'}
+];
+
+// ---- CRICKET DATA ----
+const CRICKET_PLAYERS = [
+  {id:'sachin',icon:'👑',name:'Sachin Tendulkar',role:'Batsman',era:'1989-2013',stats:{runs:'15,921 (Test)',avg:'53.78',centuries:'51 (Test) + 49 (ODI) = 100',wickets:'200+'},
+   bio:'The "God of Cricket" — the only player to score 100 international centuries. Held virtually every batting record when he retired. India\'s greatest sporting icon.',achievements:['100 international centuries (unique record)','15,921 Test runs — world record','Bharat Ratna (2014) — first active sportsperson','ICC Cricketer of the Century (2000)']},
+  {id:'kohli',icon:'🏏',name:'Virat Kohli',role:'Batsman',era:'2008-present',stats:{runs:'8,848 (Test)',avg:'49.00',centuries:'30 (Test) + 50 (ODI)',wickets:'4'},
+   bio:'One of the greatest batsmen of the modern era. Transformed Indian fitness standards. As captain, led India to #1 Test ranking. Known for exceptional chase record.',achievements:['50 ODI centuries — equals Sachin\'s record','Fastest to 8,000, 9,000, 10,000, 11,000, 12,000 ODI runs','ICC Cricketer of the Decade 2011-20','ICC Test and ODI Cricketer of the Year multiple times']},
+  {id:'dhoni',icon:'🪖',name:'MS Dhoni',role:'Wicketkeeper-Batsman',era:'2004-2020',stats:{runs:'4,876 (Test)',avg:'38.09',centuries:'6 (Test)',wickets:'829 stumpings/catches'},
+   bio:'"Captain Cool" — India\'s most successful captain. Won the 2007 T20 WC, 2011 ODI WC, and 2013 Champions Trophy. Revolutionized keeping with lightning-fast stumpings.',achievements:['Only captain to win all three ICC trophies','2007 T20 WC, 2011 ODI WC, 2013 Champions Trophy','Most successful IPL captain (5 titles with CSK)','Retired unbeaten in ODI finals he captained']},
+  {id:'bumrah',icon:'🎯',name:'Jasprit Bumrah',role:'Fast Bowler',era:'2016-present',stats:{runs:'N/A',avg:'N/A',centuries:'0',wickets:'195 (Test) + 149 (ODI)'},
+   bio:'India\'s pace spearhead with an unorthodox action that confuses batsmen worldwide. Reached #1 ICC Test ranking in 2022. Exceptional in all formats and conditions.',achievements:['First Asian bowler to take 5-fers in SA, ENG, AUS, WI','ICC Test Cricketer of the Year 2022','Only Indian bowler to reach #1 ICC Test ranking','Key performer in India\'s T20 WC 2024 victory']},
+  {id:'rohit',icon:'🚀',name:'Rohit Sharma',role:'Batsman / Captain',era:'2007-present',stats:{runs:'3,627 (Test)',avg:'40.30',centuries:'12 (Test) + 30 (ODI)',wickets:'8'},
+   bio:'"Hitman" — holds the record for the three highest individual scores in ODI cricket (264, 209, 208). As captain, led India to T20 World Cup 2024 victory.',achievements:['Three double centuries in ODI cricket (unique record)','264 — highest individual score in ODI (vs Sri Lanka 2014)','Led India to T20 World Cup 2024','Most sixes in T20I cricket for India']},
+  {id:'kapil',icon:'🏆',name:'Kapil Dev',role:'All-rounder',era:'1978-1994',stats:{runs:'5,248 (Test)',avg:'31.05',centuries:'8 (Test)',wickets:'434 (Test)'},
+   bio:'"Haryana Hurricane" — India\'s greatest all-rounder. Led India to their first World Cup victory in 1983. First Indian to take 400 Test wickets. Named Indian Cricketer of the Century (2002).',achievements:['Led India to 1983 World Cup victory','First to score 5,000 runs and take 400 wickets in Tests','Named Wisden Indian Cricketer of the Century (2002)','Arjuna Award, Padma Bhushan']}
+];
+
+const IPL_TEAMS = [
+  {id:'csk',icon:'🦁',name:'Chennai Super Kings',city:'Chennai',titles:5,captain:'MS Dhoni',color:'#FFFF00',
+   bio:'The most successful IPL franchise. MS Dhoni\'s CSK is known for consistent performances and never having been relegated from the IPL. "Yellove" culture is one of cricket\'s most passionate fanbases.',
+   players:['MS Dhoni','Ruturaj Gaikwad','Ravindra Jadeja','Deepak Chahar'],titles_list:['2010','2011','2018','2021','2023']},
+  {id:'mi',icon:'🔵',name:'Mumbai Indians',city:'Mumbai',titles:5,captain:'Hardik Pandya (2024)',color:'#004BA0',
+   bio:'Record holders for most IPL titles. Owned by Mukesh Ambani\'s Reliance Industries. Famous for winning under pressure — won 4 of their 5 titles in final-ball finishes.',
+   players:['Rohit Sharma','Jasprit Bumrah','Hardik Pandya','Ishan Kishan'],titles_list:['2013','2015','2017','2019','2020']},
+  {id:'rcb',icon:'🔴',name:'Royal Challengers Bengaluru',city:'Bengaluru',titles:1,captain:'Rajat Patidar (2025)',color:'#D2181B',
+   bio:'India\'s most supported franchise despite historically poor results. Home to Virat Kohli. Won their maiden IPL title in 2024 after 17 years. RCB\'s fan culture is unmatched in IPL history.',
+   players:['Virat Kohli','Faf du Plessis','Glenn Maxwell','Mohammed Siraj'],titles_list:['2024']},
+  {id:'kkr',icon:'🟣',name:'Kolkata Knight Riders',city:'Kolkata',titles:3,captain:'Shreyas Iyer',color:'#3A225D',
+   bio:'Co-owned by Bollywood stars Shah Rukh Khan and Juhi Chawla. Known for passionate Eden Gardens support. Won IPL 2024 under Shreyas Iyer\'s leadership.',
+   players:['Shreyas Iyer','Andre Russell','Sunil Narine','Rinku Singh'],titles_list:['2012','2014','2024']},
+  {id:'dc',icon:'🔵',name:'Delhi Capitals',city:'Delhi',titles:0,captain:'Rishabh Pant',color:'#17479E',
+   bio:'Formerly Delhi Daredevils, rebranded in 2019. Reached their first ever IPL final in 2020. Home to young Indian talent like Rishabh Pant and Axar Patel.',
+   players:['Rishabh Pant','Axar Patel','David Warner','Kuldeep Yadav'],titles_list:[]},
+  {id:'rr',icon:'🩷',name:'Rajasthan Royals',city:'Jaipur',titles:2,captain:'Sanju Samson',color:'#FF1493',
+   bio:'Winners of the inaugural IPL in 2008 under Shane Warne. Known for unearthing talent — Yusuf Pathan, Swapnil Asnodkar, and Shane Watson all shone under Warne.',
+   players:['Sanju Samson','Jos Buttler','Yuzvendra Chahal','Trent Boult'],titles_list:['2008','2024']},
+  {id:'pbks',icon:'🦁',name:'Punjab Kings',city:'Mohali',titles:0,captain:'Shikhar Dhawan',color:'#DCDED0',
+   bio:'Formerly Kings XI Punjab. Known for powerful batting line-ups but inconsistent performances. The franchise has never won an IPL title despite multiple near-misses.',
+   players:['Shikhar Dhawan','Sam Curran','Kagiso Rabada','Liam Livingstone'],titles_list:[]},
+  {id:'srh',icon:'🟠',name:'Sunrisers Hyderabad',city:'Hyderabad',titles:2,captain:'Pat Cummins',color:'#FF6B00',
+   bio:'Known for bowling-focused cricket and the "Orange Army" fanbase. Won their second title in 2024 under Pat Cummins\' aggressive captaincy after reaching the final.',
+   players:['Heinrich Klaasen','Pat Cummins','Travis Head','Bhuvneshwar Kumar'],titles_list:['2016','2024']},
+  {id:'lsg',icon:'🟡',name:'Lucknow Super Giants',city:'Lucknow',titles:0,captain:'KL Rahul',color:'#2596BE',
+   bio:'New franchise (2022). Owned by RPSG Group. Reached the playoffs in their first two IPL seasons. Built around KL Rahul\'s leadership.',
+   players:['KL Rahul','Nicholas Pooran','Marcus Stoinis','Ravi Bishnoi'],titles_list:[]},
+  {id:'gt',icon:'💙',name:'Gujarat Titans',city:'Ahmedabad',titles:1,captain:'Shubman Gill',color:'#1B2133',
+   bio:'New franchise (2022). Remarkably won the IPL in their debut season (2022) and reached the final again in 2023. Hardik Pandya\'s leadership was instrumental.',
+   players:['Shubman Gill','David Miller','Mohammed Shami','Rashid Khan'],titles_list:['2022']}
+];
+
+// ---- OLYMPICS DATA ----
+const OLYMPICS_DATA = [
+  {id:'bindra',icon:'🎯',name:'Abhinav Bindra',sport:'Shooting',event:'10m Air Rifle',medal:'gold',year:2008,games:'Beijing',
+   bio:'India\'s only individual Olympic gold medal from 2008 to 2020. Won with a score of 700.5 in the final. His autobiography "A Shot at History" is one of India\'s best sports memoirs.',achievements:['First Indian to win individual Olympic gold','World Champion 2006','Arjuna Award, Padma Bhushan, Rajiv Gandhi Khel Ratna']},
+  {id:'neeraj',icon:'🥇',name:'Neeraj Chopra',sport:'Athletics',event:'Javelin Throw',medal:'gold',year:2020,games:'Tokyo 2021',
+   bio:'India\'s golden boy of athletics. Won gold at Tokyo with a throw of 87.58m — the first Indian track and field gold at the Olympics. Defended his honour with silver at Paris 2024.',achievements:['Olympic gold 2021 (87.58m)','Olympic silver 2024 Paris (89.45m)','World Championship gold 2023 (88.17m)','Diamond League title','Padma Shri, Major Dhyan Chand Khel Ratna']},
+  {id:'hockey',icon:'🏑',name:'Indian Hockey Team',sport:'Hockey',event:"Men's Hockey",medal:'gold',year:'1928-1980',games:'Multiple Olympics',
+   bio:'India dominated Olympic hockey for decades. Won 8 gold medals between 1928 and 1980. Major Dhyan Chand — the "Wizard of Hockey" — led India to 3 consecutive golds (1928, 1932, 1936).',achievements:['8 Olympic gold medals (1928-1980)','Longest unbeaten Olympic run: 1932-1960','Major Dhyan Chand: 570 goals in 185 matches','National Sports Day: Dhyan Chand\'s birthday (29 Aug)']},
+  {id:'pv_sindhu',icon:'🏸',name:'PV Sindhu',sport:'Badminton',event:"Women's Singles",medal:'silver',year:2016,games:'Rio de Janeiro',
+   bio:'First Indian woman to win two Olympic medals. Silver at Rio 2016 and Bronze at Tokyo 2021. World Champion 2019. One of the highest-paid female athletes in India.',achievements:['Olympic silver 2016, Bronze 2021','World Champion 2019 (first Indian to win singles World Championship)','Commonwealth Games gold 2018','Padma Bhushan, Rajiv Gandhi Khel Ratna']},
+  {id:'mirabai',icon:'🏋️',name:'Mirabai Chanu',sport:'Weightlifting',event:'49kg category',medal:'silver',year:2020,games:'Tokyo 2021',
+   bio:'Won silver in women\'s 49kg weightlifting at Tokyo 2021 — India\'s first medal at those Games. Set world record in clean & jerk at CWG 2022.',achievements:['Olympic silver Tokyo 2021','World Champion 2017','Commonwealth Games gold 2018, 2022','Padma Shri, Rajiv Gandhi Khel Ratna']},
+  {id:'ravi_dahiya',icon:'🤼',name:'Ravi Kumar Dahiya',sport:'Wrestling',event:"Men's Freestyle 57kg",medal:'silver',year:2020,games:'Tokyo 2021',
+   bio:'Won silver at Tokyo 2021 after a dramatic comeback in the semifinals. Reached the gold medal match where he faced Zaur Uguev of ROC. One of India\'s top wrestling prospects.',achievements:['Olympic silver Tokyo 2021','Asian Championship gold 2020','Commonwealth Games gold 2022']},
+  {id:'bajrang',icon:'🤼',name:'Bajrang Punia',sport:'Wrestling',event:"Men's Freestyle 65kg",medal:'bronze',year:2020,games:'Tokyo 2021',
+   bio:'World No. 1 ranked wrestler. Won bronze at Tokyo 2021. Has won medals at Asian Games, Commonwealth Games, and multiple World Championships.',achievements:['Olympic bronze Tokyo 2021','Asian Games gold 2018','Commonwealth Games gold 2018, 2022','World Championship bronze multiple times']},
+  {id:'lovlina',icon:'🥊',name:'Lovlina Borgohain',sport:'Boxing',event:"Women's Welterweight",medal:'bronze',year:2020,games:'Tokyo 2021',
+   bio:'Won bronze at Tokyo 2021 — only the third Indian boxer to win an Olympic medal. From Assam\'s Golaghat district. Now a leading figure in Indian boxing.',achievements:['Olympic bronze Tokyo 2021','World Championship bronze multiple times','Arjuna Award 2020','Rajiv Gandhi Khel Ratna']},
+  {id:'hockey2',icon:'🏑',name:'Indian Men\'s Hockey Team',sport:'Hockey',event:"Men's Hockey",medal:'bronze',year:2020,games:'Tokyo 2021',
+   bio:'Ended India\'s 41-year Olympic medal drought in hockey. Won bronze by defeating Germany 5-4 in a thrilling match. Captain Manpreet Singh led the team back to glory.',achievements:['Olympic bronze Tokyo 2021 — ended 41-year medal drought','Asian Games gold 2022','Asia Cup winners 2022','Goalkeeper PR Sreejesh\'s spectacular display']},
+  {id:'women_hockey',icon:'🏑',name:'Indian Women\'s Hockey Team',sport:'Hockey',event:"Women's Hockey",medal:'4th',year:2020,games:'Tokyo 2021',
+   bio:'Reached the Olympics semifinal for the first time in history at Tokyo 2021. Lost the bronze medal match narrowly to Great Britain 4-3. Their journey captivated all of India.',achievements:['First Olympics semifinal in history (Tokyo 2021)','Asian Games silver 2022','FIH Nations Cup winners','Goalkeeper Savita Punia\'s world-class performances']},
+  {id:'paris2024',icon:'🥈',name:'India at Paris 2024',sport:'Multiple',event:'Summer Olympics',medal:'silver',year:2024,games:'Paris',
+   bio:'India won 6 medals at Paris 2024: 1 silver and 5 bronze. Neeraj Chopra won silver in javelin (89.45m). Manu Bhaker won 2 bronze in shooting — first Indian to win 2 medals in a single Olympics.',achievements:['6 total medals (1 silver, 5 bronze)','Manu Bhaker: 2 shooting bronzes (10m Air Pistol, Mixed Team)','Neeraj Chopra: javelin silver (89.45m)','Swapnil Kusale: 50m Rifle 3P bronze (shooting)','India ranked 71st in medal tally']}
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let bookmarks = JSON.parse(localStorage.getItem('bhk_ext_bookmarks') || '[]');
+let score = parseInt(localStorage.getItem('bhk_score') || '0');
+let currentGeoFilter = 'all';
+let currentContinentFilter = 'all';
+let currentSciFilter = 'all';
+let currentRelFilter = 'all';
+let currentCricketFilter = 'players';
+let currentOlympicsFilter = 'all';
+
+document.getElementById('totalScore').textContent = score.toLocaleString();
+updateBmCount();
+
+function isBookmarked(id){ return bookmarks.includes(id); }
+function toggleBookmark(id, label, event){
+  if(event) event.stopPropagation();
+  bookmarks = bookmarks.includes(id) ? bookmarks.filter(b=>b!==id) : [...bookmarks, id];
+  localStorage.setItem('bhk_ext_bookmarks', JSON.stringify(bookmarks));
+  updateBmCount();
+  document.querySelectorAll(`.bm-${id}`).forEach(el=>{ el.textContent=isBookmarked(id)?'🔖':'🏷️'; el.classList.toggle('active',isBookmarked(id)); });
+}
+function updateBmCount(){
+  const el = document.getElementById('bmCount');
+  el.textContent = bookmarks.length;
+  el.classList.toggle('show', bookmarks.length > 0);
+}
+
+function perplexityLink(q){ return `https://www.perplexity.ai/search?q=${encodeURIComponent(q)}`; }
+function wikiLink(q){ return `https://en.wikipedia.org/wiki/${encodeURIComponent(q.replace(/ /g,'_'))}`; }
+
+// ============================================================
+// RENDERERS
+// ============================================================
+
+// ---- INDIA GEO ----
+function filterGeo(filter, btn){
+  currentGeoFilter = filter;
+  document.querySelectorAll('#geo-filter .filter-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderIndiaGeo();
+}
+function renderIndiaGeo(){
+  const grid = document.getElementById('india-geo-grid');
+  const list = currentGeoFilter==='all' ? INDIA_GEO : INDIA_GEO.filter(g=>g.cat===currentGeoFilter);
+  const icons = {rivers:'🌊',mountains:'⛰️',parks:'🌿',states:'🏙️',islands:'🏝️'};
+  grid.innerHTML = list.map(g=>`
+    <div class="card" onclick="openGeoDetail('${g.id}')">
+      <span class="card-icon">${g.icon}</span>
+      <h3>${g.name}</h3>
+      <div class="subtitle">${g.state}</div>
+      <p>${g.summary.substring(0,95)}...</p>
+      <div class="card-tags">
+        <span class="tag ${g.tag}">${g.length}</span>
+        <span class="tag">${g.cat.charAt(0).toUpperCase()+g.cat.slice(1)}</span>
+      </div>
+      <div class="card-footer">
+        <button class="btn-sm btn-research" onclick="event.stopPropagation();window.open('${perplexityLink(g.name+' India geography')}','_blank')">🔍 Research</button>
+        <button class="bookmark-btn bm-geo-${g.id} ${isBookmarked('geo-'+g.id)?'active':''}" onclick="toggleBookmark('geo-${g.id}','${g.name}',event)">${isBookmarked('geo-'+g.id)?'🔖':'🏷️'}</button>
+      </div>
+    </div>`).join('');
+}
+function openGeoDetail(id){
+  const g = INDIA_GEO.find(x=>x.id===id);
+  document.getElementById('detailContent').innerHTML = `
+    <span class="detail-icon">${g.icon}</span>
+    <h2>${g.name}</h2>
+    <div class="detail-subtitle">${g.state} · ${g.length}</div>
+    <div class="info-grid">
+      <div class="info-item"><div class="info-label">Origin</div><div class="info-value">${g.origin}</div></div>
+      <div class="info-item"><div class="info-label">Length/Area</div><div class="info-value">${g.length}</div></div>
+      <div class="info-item"><div class="info-label">Category</div><div class="info-value">${g.cat}</div></div>
+    </div>
+    <div class="detail-body">
+      <p>${g.summary}</p>
+      <h4>${g.cat==='rivers'?'Major Tributaries':g.cat==='mountains'?'Sub-ranges':g.cat==='parks'?'Key Zones':'Key Cities'}</h4>
+      <p>${g.tributaries.join(' · ')}</p>
+      <h4>Key Facts</h4>
+      <ul>${g.facts.map(f=>`<li>${f}</li>`).join('')}</ul>
+    </div>
+    <div class="detail-links">
+      <a href="${perplexityLink(g.name+' India detailed')}" target="_blank"><button class="btn-primary">🔍 Research on Perplexity</button></a>
+      <a href="${wikiLink(g.name)}" target="_blank"><button class="btn-outline">Wikipedia</button></a>
+      <button class="btn-outline" onclick="toggleBookmark('geo-${g.id}','${g.name}')">🔖 Bookmark</button>
+    </div>`;
+  document.getElementById('detailOverlay').classList.add('open');
+}
+function openGeoItem(code){
+  const stateNames={jk:'Jammu & Kashmir',hp:'Himachal Pradesh',pb:'Punjab',uk:'Uttarakhand',up:'Uttar Pradesh',rj:'Rajasthan',gj:'Gujarat',mp:'Madhya Pradesh',br:'Bihar',wb:'West Bengal',jh:'Jharkhand',od:'Odisha',mh:'Maharashtra',cg:'Chhattisgarh',tg:'Telangana',ap:'Andhra Pradesh',ka:'Karnataka',kl:'Kerala',tn:'Tamil Nadu',as:'Assam',ne:'Northeast States'};
+  const g = {id:code,icon:'🏙️',name:stateNames[code]||code.toUpperCase(),state:'India',length:'Click Wikipedia for full details',origin:'Indian State',tributaries:['See Wikipedia'],summary:`${stateNames[code]||code} is a state/UT of India. Click the Research button below for detailed information including geography, history, culture, and economy.`,facts:['Part of the Republic of India','Rich in cultural heritage and natural beauty','Contributes significantly to India\'s GDP and diversity'],cat:'states'};
+  openGeoDetail2(g);
+}
+function openGeoDetail2(g){
+  document.getElementById('detailContent').innerHTML = `
+    <span class="detail-icon">${g.icon}</span>
+    <h2>${g.name}</h2>
+    <div class="detail-subtitle">State / Union Territory of India</div>
+    <div class="detail-body"><p>${g.summary}</p></div>
+    <div class="detail-links">
+      <a href="${perplexityLink(g.name+' state India')}" target="_blank"><button class="btn-primary">🔍 Research on Perplexity</button></a>
+      <a href="${wikiLink(g.name)}" target="_blank"><button class="btn-outline">Wikipedia</button></a>
+    </div>`;
+  document.getElementById('detailOverlay').classList.add('open');
+}
+
+// ---- WORLD GEO ----
+function filterContinent(c, btn){
+  currentContinentFilter = c;
+  document.querySelectorAll('#continent-filter .filter-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderWorldGeo();
+}
+function renderWorldGeo(){
+  const grid = document.getElementById('world-geo-grid');
+  const list = currentContinentFilter==='all' ? WORLD_GEO : WORLD_GEO.filter(w=>w.continent===currentContinentFilter);
+  const relClass = {ally:'rel-ally',partner:'rel-partner',neutral:'rel-neutral',tension:'rel-tension',trade:'rel-trade'};
+  grid.innerHTML = list.map(w=>`
+    <div class="card" onclick="openWorldDetail('${w.id}')">
+      <span class="card-icon">${w.icon}</span>
+      <h3>${w.name}</h3>
+      <div class="subtitle">Capital: ${w.capital}</div>
+      <p>${w.summary.substring(0,90)}...</p>
+      <div class="card-tags">
+        <span class="tag tag-blue">${w.population}</span>
+        <span class="tag">${w.continent}</span>
+      </div>
+      <div class="card-footer">
+        <button class="btn-sm btn-research" onclick="event.stopPropagation();window.open('${perplexityLink(w.name+' country facts')}','_blank')">🔍 Research</button>
+        <button class="bookmark-btn bm-wgeo-${w.id} ${isBookmarked('wgeo-'+w.id)?'active':''}" onclick="toggleBookmark('wgeo-${w.id}','${w.name}',event)">${isBookmarked('wgeo-'+w.id)?'🔖':'🏷️'}</button>
+      </div>
+    </div>`).join('');
+}
+function openWorldDetail(id){
+  const w = WORLD_GEO.find(x=>x.id===id);
+  document.getElementById('detailContent').innerHTML = `
+    <span class="detail-icon">${w.icon}</span>
+    <h2>${w.name}</h2>
+    <div class="detail-subtitle">${w.continent.charAt(0).toUpperCase()+w.continent.slice(1)} · ${w.capital}</div>
+    <div class="info-grid">
+      <div class="info-item"><div class="info-label">Capital</div><div class="info-value">${w.capital}</div></div>
+      <div class="info-item"><div class="info-label">Population</div><div class="info-value">${w.population}</div></div>
+      <div class="info-item"><div class="info-label">Economy</div><div class="info-value">${w.economy}</div></div>
+    </div>
+    <div class="detail-body">
+      <p>${w.summary}</p>
+      <h4>Key Facts</h4>
+      <ul>${w.facts.map(f=>`<li>${f}</li>`).join('')}</ul>
+    </div>
+    <div class="detail-links">
+      <a href="${perplexityLink(w.name+' country detailed facts')}" target="_blank"><button class="btn-primary">🔍 Research on Perplexity</button></a>
+      <a href="${wikiLink(w.name)}" target="_blank"><button class="btn-outline">Wikipedia</button></a>
+    </div>`;
+  document.getElementById('detailOverlay').classList.add('open');
+}
+
+// ---- SCIENCE ----
+function filterSci(filter, btn){
+  currentSciFilter = filter;
+  document.querySelectorAll('#sci-filter .filter-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderSciGrid();
+}
+function renderISROTimeline(){
+  const tl = document.getElementById('isro-timeline');
+  const filtered = currentSciFilter==='all'||currentSciFilter==='isro'||currentSciFilter==='space' ? ISRO_MISSIONS : [];
+  if(!filtered.length){ tl.innerHTML=''; return; }
+  tl.innerHTML = `<div class="timeline">${filtered.map(m=>{
+    const sc = m.status==='success'?'status-success':m.status==='active'?'status-active':'status-planned';
+    return `<div class="tl-item" onclick="openMission('${m.id}')">
+      <div class="tl-dot"></div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem">
+        <div>
+          <div class="tl-date">${m.year} — ${m.type.replace('_',' ').toUpperCase()} · ${m.agency}</div>
+          <div class="tl-title">${m.icon} ${m.name}</div>
+          <div class="tl-body">${m.desc.substring(0,100)}...</div>
+        </div>
+        <span class="mission-status ${sc}">${m.status.toUpperCase()}</span>
+      </div>
+    </div>`;}).join('')}</div>`;
+}
+function renderSciGrid(){
+  const grid = document.getElementById('sci-grid');
+  const list = currentSciFilter==='all' ? SCI_DATA : SCI_DATA.filter(s=>s.cat===currentSciFilter);
+  renderISROTimeline();
+  grid.innerHTML = list.map(s=>`
+    <div class="card" onclick="openSciDetail('${s.id}')">
+      <span class="card-icon">${s.icon}</span>
+      <h3>${s.name}</h3>
+      <div class="subtitle">${s.subtitle}</div>
+      <p>${s.summary.substring(0,95)}...</p>
+      <div class="card-footer">
+        <button class="btn-sm btn-research" onclick="event.stopPropagation();window.open('${perplexityLink(s.name+' India')}','_blank')">🔍 Research</button>
+      </div>
+    </div>`).join('');
+}
+function openMission(id){
+  const m = ISRO_MISSIONS.find(x=>x.id===id);
+  document.getElementById('detailContent').innerHTML = `
+    <span class="detail-icon">${m.icon}</span>
+    <h2>${m.name}</h2>
+    <div class="detail-subtitle">${m.year} · ${m.type.replace('_',' ')} · ${m.agency}</div>
+    <div class="detail-body">
+      <p>${m.desc}</p>
+      <h4>Historic Achievement</h4>
+      <div style="background:var(--bg3);border-left:3px solid var(--gold);padding:1rem;border-radius:0 var(--radius-sm) var(--radius-sm) 0;margin-top:.5rem;color:var(--gold);font-weight:600">${m.achievement}</div>
+    </div>
+    <div class="detail-links">
+      <a href="${perplexityLink(m.name+' ISRO mission details')}" target="_blank"><button class="btn-primary">🔍 Research on Perplexity</button></a>
+      <a href="${wikiLink(m.name)}" target="_blank"><button class="btn-outline">Wikipedia</button></a>
+    </div>`;
+  document.getElementById('detailOverlay').classList.add('open');
+}
+function openSciDetail(id){
+  const s = SCI_DATA.find(x=>x.id===id);
+  document.getElementById('detailContent').innerHTML = `
+    <span class="detail-icon">${s.icon}</span>
+    <h2>${s.name}</h2>
+    <div class="detail-subtitle">${s.subtitle}</div>
+    <div class="detail-body">
+      <p>${s.summary}</p>
+      <h4>Key Facts & Data</h4>
+      <ul>${s.facts.map(f=>`<li>${f}</li>`).join('')}</ul>
+      <h4>Major Achievement</h4>
+      <div style="background:var(--bg3);border-left:3px solid var(--gold);padding:1rem;border-radius:0 var(--radius-sm) var(--radius-sm) 0;margin-top:.5rem;color:var(--gold)">${s.achievement}</div>
+    </div>
+    <div class="detail-links">
+      <a href="${perplexityLink(s.name+' India technology')}" target="_blank"><button class="btn-primary">🔍 Research on Perplexity</button></a>
+      <a href="${wikiLink(s.name)}" target="_blank"><button class="btn-outline">Wikipedia</button></a>
+    </div>`;
+  document.getElementById('detailOverlay').classList.add('open');
+}
+
+// ---- RELATIONS ----
+function filterRel(filter, btn){
+  currentRelFilter = filter;
+  document.querySelectorAll('#rel-filter .filter-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderRelations();
+}
+function renderRelations(){
+  const grid = document.getElementById('relations-grid');
+  const list = currentRelFilter==='all' ? RELATIONS_DATA : RELATIONS_DATA.filter(r=>r.rel===currentRelFilter);
+  const relClass = {ally:'rel-ally',partner:'rel-partner',neutral:'rel-neutral',tension:'rel-tension',trade:'rel-trade'};
+  const relLabel = {ally:'🟢 Strategic Ally',partner:'🔵 Partner',neutral:'⚪ Neutral',tension:'🔴 Tension',trade:'🟡 Trade Partner'};
+  grid.innerHTML = list.map(r=>`
+    <div class="card" onclick="openRelDetail('${r.id}')">
+      <span class="card-icon">${r.icon}</span>
+      <h3>${r.name}</h3>
+      <div style="margin:.375rem 0"><span class="rel-badge ${relClass[r.rel]}">${relLabel[r.rel]}</span></div>
+      <p>${r.summary.substring(0,90)}...</p>
+      <div class="card-tags"><span class="tag tag-gold">Trade: ${r.trade}</span></div>
+      <div class="card-footer">
+        <button class="btn-sm btn-research" onclick="event.stopPropagation();window.open('${perplexityLink('India '+r.name+' relations')}','_blank')">🔍 Research</button>
+        <button class="bookmark-btn bm-rel-${r.id} ${isBookmarked('rel-'+r.id)?'active':''}" onclick="toggleBookmark('rel-${r.id}','India-${r.name}',event)">${isBookmarked('rel-'+r.id)?'🔖':'🏷️'}</button>
+      </div>
+    </div>`).join('');
+}
+function openRelDetail(id){
+  const r = RELATIONS_DATA.find(x=>x.id===id);
+  const relClass = {ally:'rel-ally',partner:'rel-partner',neutral:'rel-neutral',tension:'rel-tension',trade:'rel-trade'};
+  const relLabel = {ally:'🟢 Strategic Ally',partner:'🔵 Strategic Partner',neutral:'⚪ Neutral Relations',tension:'🔴 Tensions',trade:'🟡 Trade Partner'};
+  document.getElementById('detailContent').innerHTML = `
+    <span class="detail-icon">${r.icon}</span>
+    <h2>India — ${r.name}</h2>
+    <div style="margin:.5rem 0"><span class="rel-badge ${relClass[r.rel]}">${relLabel[r.rel]}</span></div>
+    <div class="info-grid" style="margin-top:1rem">
+      <div class="info-item"><div class="info-label">Bilateral Trade</div><div class="info-value">${r.trade}</div></div>
+      <div class="info-item"><div class="info-label">Relation Type</div><div class="info-value">${relLabel[r.rel]}</div></div>
+    </div>
+    <div class="detail-body">
+      <p>${r.summary}</p>
+      <h4>Key Agreements & Cooperation</h4>
+      <ul>${r.agreements.map(a=>`<li>${a}</li>`).join('')}</ul>
+    </div>
+    <div class="detail-links">
+      <a href="${perplexityLink('India '+r.name+' bilateral relations 2024')}" target="_blank"><button class="btn-primary">🔍 Research on Perplexity</button></a>
+      <a href="${wikiLink('India–'+r.name+' relations')}" target="_blank"><button class="btn-outline">Wikipedia</button></a>
+      <button class="btn-outline" onclick="toggleBookmark('rel-${r.id}','India-${r.name}')">🔖 Bookmark</button>
+    </div>`;
+  document.getElementById('detailOverlay').classList.add('open');
+}
+
+// ---- CRICKET ----
+function filterCricket(filter, btn){
+  currentCricketFilter = filter;
+  document.querySelectorAll('#cricket-filter .filter-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderCricket();
+}
+function renderCricket(){
+  const content = document.getElementById('cricket-content');
+  if(currentCricketFilter==='players'){
+    content.innerHTML = `<div class="grid-4">${CRICKET_PLAYERS.map(p=>`
+      <div class="player-card" onclick="openPlayerDetail('${p.id}')">
+        <div class="player-avatar">${p.icon}</div>
+        <div class="player-name">${p.name}</div>
+        <div class="player-role">${p.role} · ${p.era}</div>
+        <div class="player-stats">
+          ${Object.entries(p.stats).slice(0,2).map(([k,v])=>`<div class="pstat"><span class="pstat-num">${v.toString().substring(0,8)}</span><span class="pstat-label">${k}</span></div>`).join('')}
+        </div>
+      </div>`).join('')}</div>`;
+  } else if(currentCricketFilter==='ipl'){
+    content.innerHTML = `<div class="grid-3">${IPL_TEAMS.map(t=>`
+      <div class="card" onclick="openIPLDetail('${t.id}')">
+        <span class="card-icon">${t.icon}</span>
+        <h3>${t.name}</h3>
+        <div class="subtitle">${t.city} · ${t.titles} Title${t.titles!==1?'s':''}</div>
+        <p>${t.bio.substring(0,90)}...</p>
+        <div class="card-tags">
+          <span class="tag tag-gold">${t.titles} 🏆</span>
+          <span class="tag">${t.captain}</span>
+        </div>
+        <div class="card-footer">
+          <button class="btn-sm btn-research" onclick="event.stopPropagation();window.open('${perplexityLink(t.name+' IPL 2024')}','_blank')">🔍 Research</button>
+        </div>
+      </div>`).join('')}</div>`;
+  } else if(currentCricketFilter==='worldcup'){
+    content.innerHTML = `<div class="timeline"><div class="tl-item"><div class="tl-dot"></div><div class="tl-date">1983 — Lord's, England</div><div class="tl-title">🏆 India wins first ODI World Cup</div><div class="tl-body">Kapil Dev's India defeated West Indies by 43 runs in the final. Kapil Dev's iconic 175* against Zimbabwe (without TV cameras) is the most legendary innings in WC history.</div></div><div class="tl-item"><div class="tl-dot"></div><div class="tl-date">2007 — South Africa</div><div class="tl-title">🏆 India wins first T20 World Cup</div><div class="tl-body">MS Dhoni's young team defeated Pakistan by 5 runs in a nail-biting final. Joginder Sharma bowled the final over with 13 needed, taking the winning wicket of Misbah-ul-Haq's scoop shot.</div></div><div class="tl-item"><div class="tl-dot"></div><div class="tl-date">2011 — Wankhede Stadium, Mumbai</div><div class="tl-title">🏆 India wins ODI World Cup at home</div><div class="tl-body">MS Dhoni's iconic six off Nuwan Kulasekara finished the final against Sri Lanka. Dhoni came in at #5 and scored an unbeaten 91 to guide India to victory. Sachin's World Cup at last.</div></div><div class="tl-item"><div class="tl-dot"></div><div class="tl-date">2013 — Edgbaston, England</div><div class="tl-title">🏆 India wins Champions Trophy</div><div class="tl-body">India defeated England by 5 runs in a rain-reduced Duckworth-Lewis final. Dhoni's hat-trick of ICC tournament victories completed.</div></div><div class="tl-item"><div class="tl-dot"></div><div class="tl-date">2024 — Barbados, West Indies</div><div class="tl-title">🏆 India wins T20 World Cup 2024</div><div class="tl-body">Rohit Sharma's India defeated South Africa by 7 runs in an unforgettable final. Virat Kohli scored 76 and Jasprit Bumrah was Player of the Tournament. India finished the tournament unbeaten.</div></div></div>`;
+  } else if(currentCricketFilter==='records'){
+    content.innerHTML = `<div class="grid-3"><div class="card"><span class="card-icon">👑</span><h3>100 International Centuries</h3><p>Sachin Tendulkar — the only player in cricket history to score 100 international centuries (51 Test + 49 ODI). No other player has even 80.</p></div><div class="card"><span class="card-icon">📊</span><h3>15,921 Test Runs</h3><p>Sachin Tendulkar holds the world record for most Test runs. Also holds the ODI record with 18,426 runs.</p></div><div class="card"><span class="card-icon">🎯</span><h3>Highest ODI Score: 264</h3><p>Rohit Sharma vs Sri Lanka (2014) — also holds 2nd (209) and 3rd (208) highest ODI scores. The only player with three ODI double centuries.</p></div><div class="card"><span class="card-icon">⚡</span><h3>Most T20I Wickets</h3><p>Yuzvendra Chahal and Kuldeep Yadav — India's premier wrist-spinners have dominated T20 cricket. Chahal holds India's record for T20I wickets.</p></div><div class="card"><span class="card-icon">🧤</span><h3>Most Test Stumpings</h3><p>MS Dhoni — 195 international stumpings. His lightning-fast glove work behind the stumps revolutionized wicket-keeping in all formats.</p></div><div class="card"><span class="card-icon">🏑</span><h3>8 Olympic Hockey Golds</h3><p>India's hockey team won 8 Olympic golds (1928-1980) — an unbeaten record in any team sport over a 52-year period. Major Dhyan Chand scored 570 goals in 185 matches.</p></div></div>`;
+  }
+}
+function openPlayerDetail(id){
+  const p = CRICKET_PLAYERS.find(x=>x.id===id);
+  document.getElementById('detailContent').innerHTML = `
+    <span class="detail-icon">${p.icon}</span>
+    <h2>${p.name}</h2>
+    <div class="detail-subtitle">${p.role} · ${p.era}</div>
+    <div class="player-stats" style="display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem;margin:1rem 0">
+      ${Object.entries(p.stats).map(([k,v])=>`<div class="pstat" style="text-align:left;background:var(--bg3);padding:.75rem;border-radius:var(--radius-sm)"><span class="pstat-num" style="font-size:1.1rem;display:block">${v}</span><span class="pstat-label">${k}</span></div>`).join('')}
+    </div>
+    <div class="detail-body">
+      <p>${p.bio}</p>
+      <h4>Major Achievements</h4>
+      <ul>${p.achievements.map(a=>`<li>${a}</li>`).join('')}</ul>
+    </div>
+    <div class="detail-links">
+      <a href="${perplexityLink(p.name+' cricket career stats')}" target="_blank"><button class="btn-primary">🔍 Research on Perplexity</button></a>
+      <a href="${wikiLink(p.name)}" target="_blank"><button class="btn-outline">Wikipedia</button></a>
+    </div>`;
+  document.getElementById('detailOverlay').classList.add('open');
+}
+function openIPLDetail(id){
+  const t = IPL_TEAMS.find(x=>x.id===id);
+  document.getElementById('detailContent').innerHTML = `
+    <span class="detail-icon">${t.icon}</span>
+    <h2>${t.name}</h2>
+    <div class="detail-subtitle">${t.city} · ${t.titles} IPL Title${t.titles!==1?'s':''}</div>
+    <div class="detail-body">
+      <p>${t.bio}</p>
+      <h4>Key Players</h4>
+      <p>${t.players.join(' · ')}</p>
+      <h4>IPL Titles</h4>
+      <p>${t.titles_list.length ? t.titles_list.join(' · ') : 'No titles yet'}</p>
+    </div>
+    <div class="detail-links">
+      <a href="${perplexityLink(t.name+' IPL 2024 squad')}" target="_blank"><button class="btn-primary">🔍 Research on Perplexity</button></a>
+      <a href="${wikiLink(t.name)}" target="_blank"><button class="btn-outline">Wikipedia</button></a>
+    </div>`;
+  document.getElementById('detailOverlay').classList.add('open');
+}
+
+// ---- OLYMPICS ----
+function filterOlympics(filter, btn){
+  currentOlympicsFilter = filter;
+  document.querySelectorAll('#olympic-filter .filter-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderOlympics();
+}
+function renderOlympics(){
+  const grid = document.getElementById('olympics-grid');
+  let list = OLYMPICS_DATA;
+  if(currentOlympicsFilter!=='all'){
+    if(['gold','silver','bronze'].includes(currentOlympicsFilter)) list = OLYMPICS_DATA.filter(o=>o.medal===currentOlympicsFilter);
+    else list = OLYMPICS_DATA.filter(o=>o.sport.toLowerCase().includes(currentOlympicsFilter));
+  }
+  const medalIcon = {gold:'🥇',silver:'🥈',bronze:'🥉'};
+  grid.innerHTML = list.map(o=>`
+    <div class="card" onclick="openOlympicsDetail('${o.id}')">
+      <span class="card-icon">${medalIcon[o.medal]||'🏅'}</span>
+      <h3>${o.name}</h3>
+      <div class="subtitle">${o.sport} · ${o.event}</div>
+      <p>${o.bio.substring(0,90)}...</p>
+      <div class="card-tags">
+        <span class="tag tag-gold">${o.games}</span>
+        <span class="tag">${o.year}</span>
+      </div>
+      <div class="card-footer">
+        <button class="btn-sm btn-research" onclick="event.stopPropagation();window.open('${perplexityLink(o.name+' Olympics medal')}','_blank')">🔍 Research</button>
+        <button class="bookmark-btn bm-olym-${o.id} ${isBookmarked('olym-'+o.id)?'active':''}" onclick="toggleBookmark('olym-${o.id}','${o.name}',event)">${isBookmarked('olym-'+o.id)?'🔖':'🏷️'}</button>
+      </div>
+    </div>`).join('');
+}
+function openOlympicsDetail(id){
+  const o = OLYMPICS_DATA.find(x=>x.id===id);
+  const medalIcon = {gold:'🥇',silver:'🥈',bronze:'🥉'};
+  document.getElementById('detailContent').innerHTML = `
+    <span class="detail-icon">${medalIcon[o.medal]||'🏅'}</span>
+    <h2>${o.name}</h2>
+    <div class="detail-subtitle">${o.sport} · ${o.event} · ${o.games} ${o.year}</div>
+    <div class="detail-body">
+      <p>${o.bio}</p>
+      <h4>Achievements & Awards</h4>
+      <ul>${o.achievements.map(a=>`<li>${a}</li>`).join('')}</ul>
+    </div>
+    <div class="detail-links">
+      <a href="${perplexityLink(o.name+' Olympics India athlete')}" target="_blank"><button class="btn-primary">🔍 Research on Perplexity</button></a>
+      <a href="${wikiLink(o.name)}" target="_blank"><button class="btn-outline">Wikipedia</button></a>
+      <button class="btn-outline" onclick="toggleBookmark('olym-${o.id}','${o.name}')">🔖 Bookmark</button>
+    </div>`;
+  document.getElementById('detailOverlay').classList.add('open');
+}
+
+// ---- BOOKMARKS ----
+function renderBookmarks(){
+  const c = document.getElementById('bookmarks-content');
+  if(!bookmarks.length){ c.innerHTML='<div class="no-content">No bookmarks yet. Click 🏷️ on any card to save it.</div>'; return; }
+  c.innerHTML = `<div class="grid-3">${bookmarks.map(id=>{
+    const geo = INDIA_GEO.find(x=>'geo-'+x.id===id);
+    const world = WORLD_GEO.find(x=>'wgeo-'+x.id===id);
+    const rel = RELATIONS_DATA.find(x=>'rel-'+x.id===id);
+    const olym = OLYMPICS_DATA.find(x=>'olym-'+x.id===id);
+    if(geo) return `<div class="card" onclick="openGeoDetail('${geo.id}')"><span class="card-icon">${geo.icon}</span><h3>${geo.name}</h3><p>India Geography</p><div class="card-footer"><button class="btn-sm" onclick="event.stopPropagation();toggleBookmark('${id}','',event);renderBookmarks()">Remove</button></div></div>`;
+    if(world) return `<div class="card" onclick="openWorldDetail('${world.id}')"><span class="card-icon">${world.icon}</span><h3>${world.name}</h3><p>World Geography</p><div class="card-footer"><button class="btn-sm" onclick="event.stopPropagation();toggleBookmark('${id}','',event);renderBookmarks()">Remove</button></div></div>`;
+    if(rel) return `<div class="card" onclick="openRelDetail('${rel.id}')"><span class="card-icon">${rel.icon}</span><h3>India — ${rel.name}</h3><p>International Relations</p><div class="card-footer"><button class="btn-sm" onclick="event.stopPropagation();toggleBookmark('${id}','',event);renderBookmarks()">Remove</button></div></div>`;
+    if(olym) return `<div class="card" onclick="openOlympicsDetail('${olym.id}')"><span class="card-icon">🥇</span><h3>${olym.name}</h3><p>Olympics</p><div class="card-footer"><button class="btn-sm" onclick="event.stopPropagation();toggleBookmark('${id}','',event);renderBookmarks()">Remove</button></div></div>`;
+    return `<div class="card"><h3>${id}</h3><div class="card-footer"><button class="btn-sm" onclick="event.stopPropagation();toggleBookmark('${id}','',event);renderBookmarks()">Remove</button></div></div>`;
+  }).join('')}</div>`;
+}
+
+// ---- SEARCH ----
+const searchIndex = [
+  ...INDIA_GEO.map(g=>({icon:g.icon,title:g.name,sub:`India ${g.cat}`,action:`showSection('india-geo');setTimeout(()=>openGeoDetail('${g.id}'),100)`})),
+  ...WORLD_GEO.map(w=>({icon:w.icon,title:w.name,sub:'World Country',action:`showSection('world-geo');setTimeout(()=>openWorldDetail('${w.id}'),100)`})),
+  ...ISRO_MISSIONS.map(m=>({icon:m.icon,title:m.name,sub:`ISRO Mission ${m.year}`,action:`showSection('science');setTimeout(()=>openMission('${m.id}'),100)`})),
+  ...SCI_DATA.map(s=>({icon:s.icon,title:s.name,sub:'Science & Tech',action:`showSection('science');setTimeout(()=>openSciDetail('${s.id}'),100)`})),
+  ...RELATIONS_DATA.map(r=>({icon:r.icon,title:`India — ${r.name}`,sub:'International Relations',action:`showSection('relations');setTimeout(()=>openRelDetail('${r.id}'),100)`})),
+  ...CRICKET_PLAYERS.map(p=>({icon:p.icon,title:p.name,sub:`Cricket — ${p.role}`,action:`showSection('cricket');filterCricket('players',null);setTimeout(()=>openPlayerDetail('${p.id}'),100)`})),
+  ...IPL_TEAMS.map(t=>({icon:t.icon,title:t.name,sub:'IPL Team',action:`showSection('cricket');filterCricket('ipl',null);setTimeout(()=>openIPLDetail('${t.id}'),100)`})),
+  ...OLYMPICS_DATA.map(o=>({icon:'🥇',title:o.name,sub:`Olympics — ${o.sport}`,action:`showSection('olympics');setTimeout(()=>openOlympicsDetail('${o.id}'),100)`}))
+];
+function handleSearch(val){
+  if(!val.trim()){ hideSearchDrop(); return; }
+  const q = val.toLowerCase();
+  const results = searchIndex.filter(i=>i.title.toLowerCase().includes(q)||i.sub.toLowerCase().includes(q)).slice(0,8);
+  const drop = document.getElementById('searchDrop');
+  if(!results.length){ drop.innerHTML='<div style="padding:1rem;color:var(--text3);font-size:.875rem">No results found</div>'; drop.style.display='block'; return; }
+  drop.innerHTML = results.map(r=>`<div class="sr-item" onclick="${r.action};hideSearchDrop();document.getElementById('searchInput').value=''"><span class="sr-icon">${r.icon}</span><div><div class="sr-title">${r.title}</div><div class="sr-sub">${r.sub}</div></div></div>`).join('');
+  drop.style.display='block';
+}
+function showSearchDrop(){ if(document.getElementById('searchInput').value.trim()) document.getElementById('searchDrop').style.display='block'; }
+function hideSearchDrop(){ document.getElementById('searchDrop').style.display='none'; }
+
+// ---- SECTION ROUTING ----
+function showSection(sec){
+  document.querySelectorAll('[id^="sec-"]').forEach(el=>el.style.display='none');
+  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active', el.dataset.sec===sec));
+  const el = document.getElementById('sec-'+sec);
+  if(el) el.style.display='block';
+  if(sec==='india-geo' && !document.getElementById('india-geo-grid').children.length) renderIndiaGeo();
+  if(sec==='world-geo' && !document.getElementById('world-geo-grid').children.length) renderWorldGeo();
+  if(sec==='science' && !document.getElementById('sci-grid').children.length){ renderSciGrid(); }
+  if(sec==='relations' && !document.getElementById('relations-grid').children.length) renderRelations();
+  if(sec==='cricket' && !document.getElementById('cricket-content').innerHTML) renderCricket();
+  if(sec==='olympics' && !document.getElementById('olympics-grid').children.length) renderOlympics();
+  if(sec==='bookmarks') renderBookmarks();
+  window.scrollTo(0,0);
+}
+
+function closeDetail(){ document.getElementById('detailOverlay').classList.remove('open'); }
+document.getElementById('detailOverlay').addEventListener('click',function(e){ if(e.target===this) closeDetail(); });
+function toggleTheme(){ const l = document.documentElement.dataset.theme; document.documentElement.dataset.theme = l?'':'light'; }
+
+// INIT
+showSection('home');
+</script>
+<script type="module" src="spatial-explorer.js"></script>
+</body>
+</html>
