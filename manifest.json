@@ -1,13 +1,13 @@
 {
-  "name": "Bharat Knowledge Hub",
+  "name": "BharatHub — Classic & Extended Portal",
   "short_name": "BharatHub",
-  "description": "Explore 5000+ years of Indian civilization — Vedas, Puranas, Upanishads, History, Philosophy and more.",
+  "description": "Unified portal to explore both Classic and Extended versions of Bharat Knowledge Hub with an interactive 3D background and smooth color transitions.",
   "start_url": "/index.html",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0D0D0D",
-  "theme_color": "#FF6B00",
+  "background_color": "#070a14",
+  "theme_color": "#070a14",
   "lang": "en",
   "categories": ["education", "books", "lifestyle"],
   "icons": [
@@ -66,29 +66,29 @@
       "sizes": "512x512",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Bharat Knowledge Hub Home"
+      "label": "BharatHub Classic & Extended Portal"
     }
   ],
   "shortcuts": [
     {
+      "name": "Classic Version",
+      "short_name": "Classic",
+      "description": "Open BharatHub Classic",
+      "url": "/classic.html",
+      "icons": [{ "src": "/icons/icon-96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Extended Version",
+      "short_name": "Extended",
+      "description": "Open BharatHub Extended",
+      "url": "/extended.html",
+      "icons": [{ "src": "/icons/icon-96.png", "sizes": "96x96" }]
+    },
+    {
       "name": "Vedas",
       "short_name": "Vedas",
       "description": "Explore the 4 Vedas",
-      "url": "/index.html#vedas",
-      "icons": [{ "src": "/icons/icon-96.png", "sizes": "96x96" }]
-    },
-    {
-      "name": "Bhagavad Gita",
-      "short_name": "Gita",
-      "description": "18 chapters of the Gita",
-      "url": "/index.html#gita",
-      "icons": [{ "src": "/icons/icon-96.png", "sizes": "96x96" }]
-    },
-    {
-      "name": "Quiz",
-      "short_name": "Quiz",
-      "description": "Test your knowledge",
-      "url": "/index.html#quiz",
+      "url": "/classic.html#vedas",
       "icons": [{ "src": "/icons/icon-96.png", "sizes": "96x96" }]
     }
   ],
