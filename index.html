@@ -245,6 +245,27 @@
       transition: transform 0.08s ease-out, box-shadow 0.25s ease, border-color 0.25s ease;
     }
 
+    /* Cursor-tracking glow spotlight */
+    .pane::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(
+        420px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(0, 210, 255, 0.16),
+        transparent 60%
+      );
+      transition: opacity 0.3s ease;
+      z-index: 3;
+    }
+
+    .pane:hover::before {
+      opacity: 1;
+    }
+
     .pane-header {
       display: flex;
       align-items: center;
@@ -523,8 +544,12 @@
 
       function applyTilt(e) {
         const rect = pane.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / rect.width - 0.5;
-        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        pane.style.setProperty('--mx', px + 'px');
+        pane.style.setProperty('--my', py + 'px');
+        const x = px / rect.width - 0.5;
+        const y = py / rect.height - 0.5;
         const rotateY = x * 5.5;
         const rotateX = -y * 5.5;
         pane.classList.add('tilting');
