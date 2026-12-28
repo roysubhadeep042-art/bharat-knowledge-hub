@@ -9,9 +9,11 @@
 <script>if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('/sw.js').then(r=>console.log('[SW] Registered')).catch(e=>console.log('[SW] Error',e)); }); }</script>
 <style>
 :root {
-  --primary: #FF6B00;
+  --primary: var(--accent-color, #FF6B00);
   --primary-dark: #CC5500;
+  --primary-dark: color-mix(in srgb, var(--primary) 72%, #000);
   --primary-light: #FFF3E0;
+  --primary-light: color-mix(in srgb, var(--primary) 14%, #fff);
   --bg: #0D0D0D;
   --bg2: #161616;
   --bg3: #1E1E1E;
@@ -37,6 +39,7 @@
   --text2: #555555;
   --text3: #999999;
   --primary-light: #FFF3E0;
+  --primary-light: color-mix(in srgb, var(--primary) 14%, #fff);
 }
 * { margin:0; padding:0; box-sizing:border-box; }
 body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
@@ -107,7 +110,7 @@ nav { background: var(--bg2); border-bottom: 1px solid var(--border); position: 
 .btn-sm:hover { border-color: var(--primary); color: var(--primary); }
 .btn-research { background: rgba(41,121,255,.1); border-color: rgba(41,121,255,.3); color: var(--blue); }
 .btn-research:hover { background: rgba(41,121,255,.2); }
-.btn-animate { background: rgba(255,107,0,.1); border-color: rgba(255,107,0,.3); color: var(--primary); }
+.btn-animate { background: rgba(255,107,0,.1); background: color-mix(in srgb, var(--primary) 12%, transparent); border-color: rgba(255,107,0,.3); border-color: color-mix(in srgb, var(--primary) 32%, transparent); color: var(--primary); }
 .bookmark-btn { margin-left: auto; background: none; border: none; cursor: pointer; color: var(--text3); font-size: 16px; }
 .bookmark-btn.active { color: var(--gold); }
 

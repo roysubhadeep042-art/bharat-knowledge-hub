@@ -10,7 +10,7 @@
 <style>
 /* ===== DESIGN TOKENS ===== */
 :root {
-  --primary:#FF6B00; --primary-dark:#CC5500; --primary-light:#FFF3E0;
+  --primary:var(--accent-color, #FF6B00); --primary-dark:#CC5500; --primary-dark:color-mix(in srgb, var(--primary) 72%, #000); --primary-light:#FFF3E0; --primary-light:color-mix(in srgb, var(--primary) 14%, #fff);
   --bg:#0D0D0D; --bg2:#161616; --bg3:#1E1E1E; --bg4:#242424;
   --border:#2A2A2A; --border2:#333;
   --text:#F0F0F0; --text2:#A0A0A0; --text3:#606060;
@@ -24,7 +24,7 @@
   --bg:#FAFAFA; --bg2:#FFFFFF; --bg3:#F0F0F0; --bg4:#E8E8E8;
   --border:#E0E0E0; --border2:#D0D0D0;
   --text:#1A1A1A; --text2:#555; --text3:#999;
-  --primary-light:#FFF3E0;
+  --primary-light:#FFF3E0; --primary-light:color-mix(in srgb, var(--primary) 14%, #fff);
 }
 *{margin:0;padding:0;box-sizing:border-box;}
 html{scroll-behavior:smooth;}
@@ -38,10 +38,10 @@ nav{background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;
 .nav-logo small{font-size:10px;color:var(--text3);font-weight:400;}
 .nav-search{flex:1;max-width:380px;position:relative;}
 .nav-search input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:99px;padding:8px 16px 8px 36px;color:var(--text);font-size:14px;transition:var(--transition);}
-.nav-search input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(255,107,0,.15);}
+.nav-search input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(255,107,0,.15);box-shadow:0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent);}
 .si{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px;}
 .nav-actions{margin-left:auto;display:flex;gap:6px;align-items:center;}
-.score-badge{background:rgba(255,107,0,.15);color:var(--primary);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700;border:1px solid rgba(255,107,0,.3);}
+.score-badge{background:rgba(255,107,0,.15);background:color-mix(in srgb, var(--primary) 15%, transparent);color:var(--primary);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700;border:1px solid rgba(255,107,0,.3);border-color:color-mix(in srgb, var(--primary) 30%, transparent);}
 .btn-icon{background:none;border:none;cursor:pointer;color:var(--text2);font-size:18px;padding:6px;border-radius:var(--radius-sm);transition:var(--transition);}
 .btn-icon:hover{background:var(--bg3);color:var(--text);}
 .dev-tag{font-size:11px;color:var(--text3);white-space:nowrap;}
@@ -64,7 +64,7 @@ nav{background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;
 .main{max-width:1400px;margin:0 auto;padding:1.5rem 1rem;}
 
 /* ===== HERO ===== */
-.hero{background:linear-gradient(135deg,#0D0500,#1A0A00,#0D0500);border:1px solid rgba(255,107,0,.2);border-radius:var(--radius);padding:2.5rem 2rem;margin-bottom:2rem;position:relative;overflow:hidden;}
+.hero{background:linear-gradient(135deg,#0D0500,#1A0A00,#0D0500);border:1px solid rgba(255,107,0,.2);border-color:color-mix(in srgb, var(--primary) 24%, transparent);border-radius:var(--radius);padding:2.5rem 2rem;margin-bottom:2rem;position:relative;overflow:hidden;}
 .hero::after{content:'🇮🇳';position:absolute;right:2rem;top:50%;transform:translateY(-50%);font-size:7rem;opacity:.06;}
 .hero h1{font-size:clamp(1.4rem,3.5vw,2.2rem);font-weight:800;color:var(--gold);margin-bottom:.5rem;}
 .hero p{color:var(--text2);max-width:580px;font-size:.95rem;}
@@ -82,7 +82,7 @@ nav{background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;
 .filter-bar{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem;}
 .filter-btn{font-size:12px;padding:6px 14px;border-radius:99px;border:1px solid var(--border);background:none;color:var(--text2);cursor:pointer;transition:var(--transition);font-weight:500;}
 .filter-btn:hover{border-color:var(--primary);color:var(--primary);}
-.filter-btn.active{background:rgba(255,107,0,.15);border-color:var(--primary);color:var(--primary);}
+.filter-btn.active{background:rgba(255,107,0,.15);background:color-mix(in srgb, var(--primary) 15%, transparent);border-color:var(--primary);color:var(--primary);}
 
 /* ===== GRIDS ===== */
 .grid-3{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;}
@@ -92,7 +92,7 @@ nav{background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;
 
 /* ===== CARDS ===== */
 .card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;cursor:pointer;transition:border-color var(--transition),transform var(--transition),box-shadow var(--transition);position:relative;overflow:hidden;}
-.card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,107,0,.04),transparent);opacity:0;transition:opacity var(--transition);}
+.card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,107,0,.04),transparent);background:linear-gradient(135deg,color-mix(in srgb, var(--primary) 5%, transparent),transparent);opacity:0;transition:opacity var(--transition);}
 .card:hover{border-color:var(--primary);transform:translateY(-3px);box-shadow:var(--shadow);}
 .card:hover::before{opacity:1;}
 .card-icon{font-size:2rem;margin-bottom:.75rem;display:block;}
@@ -157,8 +157,8 @@ nav{background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;
 .map-container{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;margin-bottom:1.5rem;position:relative;overflow:hidden;}
 .map-container svg{width:100%;height:auto;max-height:480px;}
 .map-region{fill:var(--bg4);stroke:var(--border2);stroke-width:.5;cursor:pointer;transition:fill var(--transition);}
-.map-region:hover{fill:rgba(255,107,0,.3);stroke:var(--primary);}
-.map-region.highlighted{fill:rgba(255,107,0,.25);stroke:var(--primary);stroke-width:1;}
+.map-region:hover{fill:rgba(255,107,0,.3);fill:color-mix(in srgb, var(--primary) 30%, transparent);stroke:var(--primary);}
+.map-region.highlighted{fill:rgba(255,107,0,.25);fill:color-mix(in srgb, var(--primary) 25%, transparent);stroke:var(--primary);stroke-width:1;}
 .map-tooltip{position:absolute;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.5rem .875rem;font-size:.8rem;pointer-events:none;z-index:10;white-space:nowrap;box-shadow:var(--shadow);}
 .map-legend{display:flex;gap:1rem;flex-wrap:wrap;margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border);}
 .legend-item{display:flex;align-items:center;gap:.375rem;font-size:.75rem;color:var(--text2);}
@@ -222,7 +222,7 @@ nav{background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;
 
 /* India map paths */
 .india-state{fill:var(--bg3);stroke:var(--border);stroke-width:.8;cursor:pointer;transition:fill .2s;}
-.india-state:hover{fill:rgba(255,107,0,.4);}
+.india-state:hover{fill:rgba(255,107,0,.4);fill:color-mix(in srgb, var(--primary) 40%, transparent);}
 .india-river{stroke:var(--blue);stroke-width:1.5;fill:none;opacity:.7;}
 .india-mountain{fill:var(--text3);opacity:.5;}
 
@@ -395,7 +395,7 @@ nav{background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;
       <!-- Legend -->
     </svg>
     <div class="map-legend">
-      <div class="legend-item"><div class="legend-dot" style="background:rgba(255,107,0,.4)"></div>State</div>
+      <div class="legend-item"><div class="legend-dot" style="background:rgba(255,107,0,.4);background:color-mix(in srgb, var(--primary) 40%, transparent)"></div>State</div>
       <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>River</div>
       <div class="legend-item"><div class="legend-dot" style="background:var(--text3)"></div>Mountain</div>
       <div class="legend-item" style="font-style:italic;color:var(--text3)">Click any state for details</div>

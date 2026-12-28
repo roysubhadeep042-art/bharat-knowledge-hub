@@ -11,7 +11,9 @@
     :root {
       --bg-a: #070a14;
       --bg-b: #101830;
-      --accent-1: #ff7a18;
+      --accent-color: #e67e22;
+      --accent-rgb: 230, 126, 34;
+      --accent-1: var(--accent-color);
       --accent-2: #00d2ff;
       --accent-3: #8b5cf6;
       --accent-4: #10b981;
@@ -42,9 +44,9 @@
       inset: -25%;
       z-index: 0;
       background:
-        radial-gradient(circle at 20% 25%, rgba(255, 122, 24, 0.24), transparent 42%),
-        radial-gradient(circle at 80% 20%, rgba(0, 210, 255, 0.22), transparent 45%),
-        radial-gradient(circle at 50% 80%, rgba(139, 92, 246, 0.25), transparent 45%),
+        radial-gradient(circle at 20% 25%, rgba(var(--accent-rgb), 0.28), transparent 42%),
+        radial-gradient(circle at 80% 20%, rgba(0, 210, 255, 0.2), transparent 45%),
+        radial-gradient(circle at 50% 80%, rgba(var(--accent-rgb), 0.18), transparent 45%),
         linear-gradient(135deg, var(--bg-a), var(--bg-b));
       filter: blur(48px);
       animation: auroraShift 18s ease-in-out infinite alternate;
@@ -79,6 +81,8 @@
 
     /* Top Control Bar */
     .topbar {
+      position: relative;
+      z-index: 50;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -111,7 +115,7 @@
       animation: gradientFlow 6s ease infinite;
       font-weight: 800;
       font-size: 16px;
-      box-shadow: 0 0 20px rgba(0, 210, 255, 0.35);
+      box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.38);
     }
 
     @keyframes gradientFlow {
@@ -167,7 +171,7 @@
     .btn-mode.active {
       color: #070a14;
       background: linear-gradient(135deg, #fff, #dbeafe);
-      box-shadow: 0 4px 18px rgba(0, 210, 255, 0.35);
+      box-shadow: 0 4px 18px rgba(var(--accent-rgb), 0.36);
     }
 
     .actions {
@@ -194,6 +198,144 @@
       transform: translateY(-1px);
     }
 
+    /* Color Shift Dropdown Popover (AshuAITosh-inspired) */
+    .color-shift-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .btn-color-shift {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn-color-shift[aria-expanded="true"] {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(var(--accent-rgb), 0.65);
+      box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.25);
+    }
+
+    .color-shift-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-color);
+      box-shadow: 0 0 8px var(--accent-color);
+      flex-shrink: 0;
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .color-shift-caret {
+      font-size: 10px;
+      line-height: 1;
+      opacity: 0.72;
+      display: inline-block;
+      transition: transform 0.22s ease;
+    }
+
+    .btn-color-shift[aria-expanded="true"] .color-shift-caret {
+      transform: rotate(180deg);
+    }
+
+    .color-popover {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(-6px) scale(0.96);
+      transform-origin: top right;
+      transition:
+        opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0.22s ease;
+    }
+
+    .color-popover.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    .color-swatch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(10, 14, 26, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.58),
+        0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+      max-width: calc(100vw - 24px);
+    }
+
+    .color-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      background: var(--swatch);
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      transition:
+        transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
+    }
+
+    .color-swatch:hover {
+      transform: scale(1.22);
+      border-color: rgba(255, 255, 255, 0.8);
+      box-shadow: 0 0 12px var(--swatch);
+    }
+
+    .color-swatch:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    .color-swatch.active {
+      border-color: #0a0e1a;
+      transform: scale(1.12);
+      box-shadow:
+        0 0 0 2px #ffffff,
+        0 0 10px rgba(255, 255, 255, 0.55),
+        0 0 16px var(--swatch);
+    }
+
+    .color-swatch.active:hover {
+      transform: scale(1.24);
+    }
+
+    .color-popover-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(10, 14, 26, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+      user-select: none;
+    }
+
     .kbd-hint {
       font-size: 10px;
       padding: 1px 5px;
@@ -213,6 +355,8 @@
 
     /* Viewport Area */
     .stage {
+      position: relative;
+      z-index: 1;
       flex: 1;
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -269,8 +413,8 @@
     }
 
     .pane:hover {
-      border-color: rgba(0, 210, 255, 0.45);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 28px rgba(0, 210, 255, 0.15);
+      border-color: rgba(var(--accent-rgb), 0.48);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 28px rgba(var(--accent-rgb), 0.16);
     }
 
     .pane.tilting {
@@ -287,7 +431,7 @@
       opacity: 0;
       background: radial-gradient(
         420px circle at var(--mx, 50%) var(--my, 50%),
-        rgba(0, 210, 255, 0.16),
+        rgba(var(--accent-rgb), 0.16),
         transparent 60%
       );
       transition: opacity 0.3s ease;
@@ -321,7 +465,7 @@
       height: 8px;
       border-radius: 50%;
     }
-    .dot-classic { background: #ff7a18; box-shadow: 0 0 10px #ff7a18; }
+    .dot-classic { background: var(--accent-color); box-shadow: 0 0 10px var(--accent-color); }
     .dot-extended { background: #00d2ff; box-shadow: 0 0 10px #00d2ff; }
 
     .pane-link {
@@ -359,6 +503,14 @@
         padding: 6px 12px;
         font-size: 12px;
       }
+      .color-swatch-pill {
+        gap: 6px;
+        padding: 7px 10px;
+      }
+      .color-swatch {
+        width: 21px;
+        height: 21px;
+      }
     }
   </style>
 </head>
@@ -389,7 +541,44 @@
       </nav>
 
       <div class="actions">
-        <button class="btn-util" id="btn-theme" title="Cycle 3D Color Theme (T)">Color Shift <kbd class="kbd-hint">T</kbd></button>
+        <div class="color-shift-wrap" id="color-shift-wrap">
+          <button
+            type="button"
+            class="btn-util btn-color-shift"
+            id="btn-theme"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="color-popover"
+            title="Choose Accent Color (T to cycle)"
+          >
+            <span class="color-shift-dot" id="color-shift-dot" aria-hidden="true"></span>
+            Color Shift
+            <kbd class="kbd-hint">T</kbd>
+            <span class="color-shift-caret" aria-hidden="true">&#9662;</span>
+          </button>
+
+          <div
+            class="color-popover"
+            id="color-popover"
+            role="dialog"
+            aria-label="Accent color picker"
+            aria-hidden="true"
+          >
+            <div class="color-swatch-pill" id="color-swatch-pill" role="group" aria-label="10 Accent Colors">
+              <button type="button" class="color-swatch active" data-color="#e67e22" data-name="Saffron" aria-label="Saffron" aria-pressed="true" title="Saffron (#e67e22)" style="--swatch:#e67e22"></button>
+              <button type="button" class="color-swatch" data-color="#dc2626" data-name="Crimson" aria-label="Crimson" aria-pressed="false" title="Crimson (#dc2626)" style="--swatch:#dc2626"></button>
+              <button type="button" class="color-swatch" data-color="#f97316" data-name="Orange" aria-label="Orange" aria-pressed="false" title="Orange (#f97316)" style="--swatch:#f97316"></button>
+              <button type="button" class="color-swatch" data-color="#eab308" data-name="Gold" aria-label="Gold" aria-pressed="false" title="Gold (#eab308)" style="--swatch:#eab308"></button>
+              <button type="button" class="color-swatch" data-color="#22c55e" data-name="Emerald" aria-label="Emerald" aria-pressed="false" title="Emerald (#22c55e)" style="--swatch:#22c55e"></button>
+              <button type="button" class="color-swatch" data-color="#14b8a6" data-name="Teal" aria-label="Teal" aria-pressed="false" title="Teal (#14b8a6)" style="--swatch:#14b8a6"></button>
+              <button type="button" class="color-swatch" data-color="#06b6d4" data-name="Cyan" aria-label="Cyan" aria-pressed="false" title="Cyan (#06b6d4)" style="--swatch:#06b6d4"></button>
+              <button type="button" class="color-swatch" data-color="#3b82f6" data-name="Blue" aria-label="Blue" aria-pressed="false" title="Blue (#3b82f6)" style="--swatch:#3b82f6"></button>
+              <button type="button" class="color-swatch" data-color="#8b5cf6" data-name="Purple" aria-label="Purple" aria-pressed="false" title="Purple (#8b5cf6)" style="--swatch:#8b5cf6"></button>
+              <button type="button" class="color-swatch" data-color="#ec4899" data-name="Pink" aria-label="Pink" aria-pressed="false" title="Pink (#ec4899)" style="--swatch:#ec4899"></button>
+            </div>
+            <span class="color-popover-badge">10 Colors</span>
+          </div>
+        </div>
         <a class="btn-util" href="classic.html" target="_blank" rel="noopener">Open Classic &#8599;</a>
         <a class="btn-util" href="extended.html" target="_blank" rel="noopener">Open Extended &#8599;</a>
       </div>
@@ -448,33 +637,147 @@
       setMode(savedMode);
     }
 
-    // Color Theme Cycling (smooth transitions)
-    const themes = [
-      { bgA: '#070a14', bgB: '#101830', a1: '#ff7a18', a2: '#00d2ff', a3: '#8b5cf6', hue: 0 },
-      { bgA: '#081214', bgB: '#0c2329', a1: '#10b981', a2: '#06b6d4', a3: '#3b82f6', hue: 95 },
-      { bgA: '#130714', bgB: '#261030', a1: '#ec4899', a2: '#f59e0b', a3: '#8b5cf6', hue: 215 },
-      { bgA: '#0b0e17', bgB: '#1c1f2e', a1: '#f97316', a2: '#e11d48', a3: '#facc15', hue: 310 }
+    // 10-Color Accent Picker Dropdown + Persistence + Iframe Sync
+    const ACCENT_STORAGE_KEY = 'bharathub_accent_color';
+    const DEFAULT_ACCENT = '#e67e22';
+    const ACCENT_PALETTE = [
+      { name: 'Saffron', hex: '#e67e22', hue: 0,   bgA: '#070a14', bgB: '#101830', a2: '#00d2ff', a3: '#8b5cf6' },
+      { name: 'Crimson', hex: '#dc2626', hue: 330, bgA: '#14070a', bgB: '#280e14', a2: '#f97316', a3: '#ec4899' },
+      { name: 'Orange',  hex: '#f97316', hue: 350, bgA: '#0e0906', bgB: '#24140a', a2: '#eab308', a3: '#ef4444' },
+      { name: 'Gold',    hex: '#eab308', hue: 25,  bgA: '#110f06', bgB: '#241e09', a2: '#f97316', a3: '#22c55e' },
+      { name: 'Emerald', hex: '#22c55e', hue: 115, bgA: '#06120c', bgB: '#0c2618', a2: '#14b8a6', a3: '#3b82f6' },
+      { name: 'Teal',    hex: '#14b8a6', hue: 145, bgA: '#061212', bgB: '#0b2526', a2: '#06b6d4', a3: '#22c55e' },
+      { name: 'Cyan',    hex: '#06b6d4', hue: 168, bgA: '#050f16', bgB: '#0a2030', a2: '#3b82f6', a3: '#14b8a6' },
+      { name: 'Blue',    hex: '#3b82f6', hue: 196, bgA: '#060b16', bgB: '#0d1a33', a2: '#06b6d4', a3: '#8b5cf6' },
+      { name: 'Purple',  hex: '#8b5cf6', hue: 245, bgA: '#0c0716', bgB: '#1b0f33', a2: '#ec4899', a3: '#3b82f6' },
+      { name: 'Pink',    hex: '#ec4899', hue: 295, bgA: '#140712', bgB: '#290e26', a2: '#8b5cf6', a3: '#f97316' }
     ];
-    let themeIndex = 0;
 
-    document.getElementById('btn-theme').addEventListener('click', () => {
-      themeIndex = (themeIndex + 1) % themes.length;
-      const t = themes[themeIndex];
+    const colorShiftWrap = document.getElementById('color-shift-wrap');
+    const themeBtn = document.getElementById('btn-theme');
+    const colorPopover = document.getElementById('color-popover');
+    const swatchButtons = Array.from(document.querySelectorAll('.color-swatch'));
+    const portalIframes = Array.from(document.querySelectorAll('iframe'));
+
+    let hueOffset = 0;
+    let currentAccent = DEFAULT_ACCENT;
+
+    function hexToRgbTriplet(hex) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      return `${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}`;
+    }
+
+    function syncAccentToIframe(iframe, color) {
+      if (!iframe) return;
+      try {
+        const doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
+        if (doc && doc.documentElement) {
+          doc.documentElement.style.setProperty('--accent-color', color);
+        }
+      } catch (err) {
+        // Safely ignore cross-origin or inaccessible iframe documents
+      }
+    }
+
+    function syncAccentToAllIframes(color) {
+      portalIframes.forEach(frame => syncAccentToIframe(frame, color));
+    }
+
+    function applyAccentColor(hex, persist = true) {
+      const normalized = typeof hex === 'string' ? hex.trim().toLowerCase() : '';
+      const entry = ACCENT_PALETTE.find(c => c.hex.toLowerCase() === normalized) || ACCENT_PALETTE[0];
+      currentAccent = entry.hex;
+
       const root = document.documentElement.style;
-      root.setProperty('--bg-a', t.bgA);
-      root.setProperty('--bg-b', t.bgB);
-      root.setProperty('--accent-1', t.a1);
-      root.setProperty('--accent-2', t.a2);
-      root.setProperty('--accent-3', t.a3);
-      hueOffset = t.hue;
+      root.setProperty('--accent-color', entry.hex);
+      root.setProperty('--accent-rgb', hexToRgbTriplet(entry.hex));
+      root.setProperty('--bg-a', entry.bgA);
+      root.setProperty('--bg-b', entry.bgB);
+      root.setProperty('--accent-2', entry.a2);
+      root.setProperty('--accent-3', entry.a3);
+      hueOffset = entry.hue;
+
+      swatchButtons.forEach(btn => {
+        const isActive = btn.dataset.color.toLowerCase() === entry.hex.toLowerCase();
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', String(isActive));
+      });
+
+      if (persist) {
+        try {
+          localStorage.setItem(ACCENT_STORAGE_KEY, entry.hex);
+        } catch (err) {
+          // Ignore storage quota or privacy-mode errors
+        }
+      }
+
+      syncAccentToAllIframes(entry.hex);
+    }
+
+    function cycleAccentColor() {
+      const idx = ACCENT_PALETTE.findIndex(c => c.hex.toLowerCase() === currentAccent.toLowerCase());
+      const next = ACCENT_PALETTE[(idx + 1) % ACCENT_PALETTE.length];
+      applyAccentColor(next.hex, true);
+    }
+
+    function isColorPopoverOpen() {
+      return colorPopover.classList.contains('open');
+    }
+
+    function setColorPopoverOpen(open) {
+      colorPopover.classList.toggle('open', open);
+      themeBtn.setAttribute('aria-expanded', String(open));
+      colorPopover.setAttribute('aria-hidden', String(!open));
+    }
+
+    themeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setColorPopoverOpen(!isColorPopoverOpen());
     });
+
+    swatchButtons.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        applyAccentColor(btn.dataset.color, true);
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (isColorPopoverOpen() && !colorShiftWrap.contains(e.target)) {
+        setColorPopoverOpen(false);
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      if (isColorPopoverOpen()) {
+        setColorPopoverOpen(false);
+      }
+    });
+
+    portalIframes.forEach(frame => {
+      frame.addEventListener('load', () => {
+        syncAccentToIframe(frame, currentAccent);
+      });
+    });
+
+    // Restore persisted accent color (default to #e67e22 if unset)
+    let savedAccent = DEFAULT_ACCENT;
+    try {
+      const stored = localStorage.getItem(ACCENT_STORAGE_KEY);
+      if (stored && ACCENT_PALETTE.some(c => c.hex.toLowerCase() === stored.trim().toLowerCase())) {
+        savedAccent = stored.trim().toLowerCase();
+      }
+    } catch (err) {
+      savedAccent = DEFAULT_ACCENT;
+    }
+    applyAccentColor(savedAccent, false);
 
     // Sleek 3D Animated Particle Sphere + Constellation Background
     const canvas = document.getElementById('bg3d');
     const ctx = canvas.getContext('2d');
     let width = canvas.width = window.innerWidth;
     let height = canvas.height = window.innerHeight;
-    let hueOffset = 0;
 
     window.addEventListener('resize', () => {
       width = canvas.width = window.innerWidth;
@@ -589,7 +892,10 @@
       } else if (e.key === '3') {
         setMode('extended');
       } else if (e.key === 't' || e.key === 'T') {
-        document.getElementById('btn-theme').click();
+        cycleAccentColor();
+      } else if (e.key === 'Escape' && isColorPopoverOpen()) {
+        setColorPopoverOpen(false);
+        themeBtn.focus();
       }
     });
 
