@@ -1,7 +1,8 @@
-const CACHE_NAME = 'bharat-knowledge-hub-v2';
+const CACHE_NAME = 'bharat-knowledge-hub-v3';
 const CORE_ASSETS = [
   '/',
   '/index.html',
+  '/classic.html',
   '/extended.html',
   '/manifest.json',
   '/spatial-explorer.css',
