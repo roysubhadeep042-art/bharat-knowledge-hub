@@ -194,6 +194,23 @@
       transform: translateY(-1px);
     }
 
+    .kbd-hint {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-left: 2px;
+    }
+
+    .btn-mode.active .kbd-hint {
+      color: #070a14;
+      border-color: rgba(7, 10, 20, 0.25);
+      background: rgba(7, 10, 20, 0.1);
+    }
+
     /* Viewport Area */
     .stage {
       flex: 1;
@@ -345,19 +362,19 @@
       </div>
 
       <nav class="switcher" aria-label="View Mode">
-        <button class="btn-mode active" data-mode="split" id="btn-split">
-          <span>&#9638;</span> Split View
+        <button class="btn-mode active" data-mode="split" id="btn-split" title="Split View (1)">
+          <span>&#9638;</span> Split View <kbd class="kbd-hint">1</kbd>
         </button>
-        <button class="btn-mode" data-mode="classic" id="btn-classic">
-          <span>&#9679;</span> Classic
+        <button class="btn-mode" data-mode="classic" id="btn-classic" title="Classic View (2)">
+          <span>&#9679;</span> Classic <kbd class="kbd-hint">2</kbd>
         </button>
-        <button class="btn-mode" data-mode="extended" id="btn-extended">
-          <span>&#10022;</span> Extended
+        <button class="btn-mode" data-mode="extended" id="btn-extended" title="Extended View (3)">
+          <span>&#10022;</span> Extended <kbd class="kbd-hint">3</kbd>
         </button>
       </nav>
 
       <div class="actions">
-        <button class="btn-util" id="btn-theme" title="Cycle 3D Color Theme">Color Shift</button>
+        <button class="btn-util" id="btn-theme" title="Cycle 3D Color Theme (T)">Color Shift <kbd class="kbd-hint">T</kbd></button>
         <a class="btn-util" href="classic.html" target="_blank" rel="noopener">Open Classic &#8599;</a>
         <a class="btn-util" href="extended.html" target="_blank" rel="noopener">Open Extended &#8599;</a>
       </div>
@@ -536,6 +553,23 @@
 
       requestAnimationFrame(animate);
     }
+
+    // Keyboard Shortcuts: 1=Split, 2=Classic, 3=Extended, T=Color Shift
+    window.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.metaKey || e.ctrlKey || e.altKey) {
+        return;
+      }
+      if (e.key === '1') {
+        setMode('split');
+      } else if (e.key === '2') {
+        setMode('classic');
+      } else if (e.key === '3') {
+        setMode('extended');
+      } else if (e.key === 't' || e.key === 'T') {
+        document.getElementById('btn-theme').click();
+      }
+    });
 
     // Smooth 3D Tilt-on-Hover for Classic & Extended panes
     document.querySelectorAll('.pane').forEach(pane => {
