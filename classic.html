@@ -9,11 +9,14 @@
 <script>if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('/sw.js').then(r=>console.log('[SW] Registered')).catch(e=>console.log('[SW] Error',e)); }); }</script>
 <style>
 :root {
-  --primary: var(--accent-color, #FF6B00);
-  --primary-dark: #CC5500;
+  --accent-color: #e67e22;
+  --accent-light: #f6b87e;
+  --accent-rgb: 230, 126, 34;
+  --primary: var(--accent-color, #e67e22);
+  --primary-dark: #b45309;
   --primary-dark: color-mix(in srgb, var(--primary) 72%, #000);
   --primary-light: #FFF3E0;
-  --primary-light: color-mix(in srgb, var(--primary) 14%, #fff);
+  --primary-light: color-mix(in srgb, var(--primary) 16%, #fff);
   --bg: #0D0D0D;
   --bg2: #161616;
   --bg3: #1E1E1E;
@@ -21,7 +24,7 @@
   --text: #F0F0F0;
   --text2: #A0A0A0;
   --text3: #606060;
-  --gold: #FFD700;
+  --gold: var(--accent-light, #f6b87e);
   --teal: #00BFA5;
   --purple: #7C4DFF;
   --blue: #2979FF;
@@ -47,8 +50,8 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); co
 /* NAV */
 nav { background: var(--bg2); border-bottom: 1px solid var(--border); position: sticky; top:0; z-index:100; }
 .nav-inner { max-width: 1400px; margin: 0 auto; padding: 0 1rem; display: flex; align-items: center; gap: 1rem; height: 60px; }
-.nav-logo { font-size: 1.2rem; font-weight: 700; color: var(--primary); flex-shrink: 0; cursor: pointer; }
-.nav-logo span { color: var(--gold); }
+.nav-logo { font-size: 1.2rem; font-weight: 700; color: var(--accent-color, #e67e22); flex-shrink: 0; cursor: pointer; transition: color 0.5s ease; }
+.nav-logo span { color: var(--accent-light, #f6b87e); transition: color 0.5s ease; }
 .nav-search { flex: 1; max-width: 400px; position: relative; }
 .nav-search input { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: 99px; padding: 8px 16px 8px 36px; color: var(--text); font-size: 14px; }
 .nav-search input:focus { outline: none; border-color: var(--primary); }
@@ -64,19 +67,19 @@ nav { background: var(--bg2); border-bottom: 1px solid var(--border); position: 
 .tabs-inner { max-width: 1400px; margin: 0 auto; padding: 0 1rem; display: flex; gap: 0; }
 .tab { padding: 14px 18px; font-size: 13px; font-weight: 500; color: var(--text2); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; transition: all .2s; display: flex; align-items: center; gap: 6px; }
 .tab:hover { color: var(--text); }
-.tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+.tab.active { color: var(--accent-color, #e67e22); border-bottom-color: var(--accent-color, #e67e22); }
 
 /* MAIN LAYOUT */
 .main { max-width: 1400px; margin: 0 auto; padding: 1.5rem 1rem; }
 
 /* HERO */
-.hero { background: linear-gradient(135deg, #1A0A00, #2D1500, #1A0A00); border: 1px solid var(--border); border-radius: var(--radius); padding: 2.5rem 2rem; margin-bottom: 2rem; position: relative; overflow: hidden; }
+.hero { background: linear-gradient(135deg, rgba(var(--accent-rgb, 230, 126, 34), 0.22), rgba(14, 14, 20, 0.94) 55%, rgba(var(--accent-rgb, 230, 126, 34), 0.14)); border: 1px solid rgba(var(--accent-rgb, 230, 126, 34), 0.34); border-radius: var(--radius); padding: 2.5rem 2rem; margin-bottom: 2rem; position: relative; overflow: hidden; box-shadow: 0 12px 36px rgba(var(--accent-rgb, 230, 126, 34), 0.12); transition: background 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease; }
 .hero::before { content: "🕉"; position: absolute; right: 2rem; top: 50%; transform: translateY(-50%); font-size: 8rem; opacity: 0.05; }
-.hero h1 { font-size: clamp(1.5rem, 4vw, 2.5rem); font-weight: 800; color: var(--gold); margin-bottom: .5rem; }
+.hero h1 { font-size: clamp(1.5rem, 4vw, 2.5rem); font-weight: 800; color: var(--accent-light, #f6b87e); background: linear-gradient(135deg, #ffffff 10%, var(--accent-light, #f6b87e) 55%, var(--accent-color, #e67e22) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: .5rem; transition: filter 0.5s ease; }
 .hero p { color: var(--text2); max-width: 600px; font-size: 1rem; }
 .hero-stats { display: flex; gap: 1.5rem; margin-top: 1.5rem; flex-wrap: wrap; }
 .hstat { text-align: center; }
-.hstat-num { font-size: 1.8rem; font-weight: 800; color: var(--primary); }
+.hstat-num { font-size: 1.8rem; font-weight: 800; color: var(--accent-color, #e67e22); transition: color 0.5s ease; }
 .hstat-label { font-size: 12px; color: var(--text2); }
 
 /* SECTION HEADERS */
@@ -98,7 +101,7 @@ nav { background: var(--bg2); border-bottom: 1px solid var(--border); position: 
 .card p { font-size: .8rem; color: var(--text2); line-height: 1.55; }
 .card-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: .75rem; }
 .tag { font-size: 11px; padding: 3px 8px; border-radius: 99px; background: var(--bg3); color: var(--text2); }
-.tag-gold { background: rgba(255,215,0,.15); color: var(--gold); }
+.tag-gold { background: rgba(var(--accent-rgb, 230, 126, 34), 0.16); color: var(--accent-light, #f6b87e); }
 .tag-teal { background: rgba(0,191,165,.15); color: var(--teal); }
 .tag-purple { background: rgba(124,77,255,.15); color: var(--purple); }
 .tag-red { background: rgba(255,82,82,.15); color: var(--red); }
@@ -110,7 +113,7 @@ nav { background: var(--bg2); border-bottom: 1px solid var(--border); position: 
 .btn-sm:hover { border-color: var(--primary); color: var(--primary); }
 .btn-research { background: rgba(41,121,255,.1); border-color: rgba(41,121,255,.3); color: var(--blue); }
 .btn-research:hover { background: rgba(41,121,255,.2); }
-.btn-animate { background: rgba(255,107,0,.1); background: color-mix(in srgb, var(--primary) 12%, transparent); border-color: rgba(255,107,0,.3); border-color: color-mix(in srgb, var(--primary) 32%, transparent); color: var(--primary); }
+.btn-animate { background: rgba(var(--accent-rgb, 230, 126, 34), 0.12); border-color: rgba(var(--accent-rgb, 230, 126, 34), 0.34); color: var(--accent-color, #e67e22); }
 .bookmark-btn { margin-left: auto; background: none; border: none; cursor: pointer; color: var(--text3); font-size: 16px; }
 .bookmark-btn.active { color: var(--gold); }
 
@@ -137,7 +140,7 @@ nav { background: var(--bg2); border-bottom: 1px solid var(--border); position: 
 .anim-scene { background: var(--bg3); border-radius: var(--radius); padding: 1.5rem; margin-top: 1.5rem; min-height: 200px; position: relative; overflow: hidden; }
 .anim-scene h4 { color: var(--gold); margin-bottom: 1rem; }
 .scene-frame { background: linear-gradient(180deg, #0D1B2A 0%, #1B3A2D 60%, #2D4A1B 100%); border-radius: var(--radius-sm); padding: 1rem 1.5rem; min-height: 120px; position: relative; display: flex; flex-direction: column; justify-content: flex-end; }
-.scene-text { background: rgba(0,0,0,.7); border: 1px solid rgba(255,215,0,.3); border-radius: var(--radius-sm); padding: .75rem 1rem; color: var(--gold); font-size: .875rem; font-style: italic; }
+.scene-text { background: rgba(0,0,0,.7); border: 1px solid rgba(var(--accent-rgb, 230, 126, 34), 0.32); border-radius: var(--radius-sm); padding: .75rem 1rem; color: var(--accent-light, #f6b87e); font-size: .875rem; font-style: italic; }
 .scene-chars { display: flex; gap: 2rem; justify-content: center; margin-bottom: 1rem; }
 .char-figure { text-align: center; }
 .char-avatar { font-size: 2.5rem; display: block; }
@@ -188,7 +191,7 @@ nav { background: var(--bg2); border-bottom: 1px solid var(--border); position: 
 /* LEADERBOARD */
 .lb-row { display: flex; align-items: center; gap: 1rem; padding: .875rem 1rem; border-bottom: 1px solid var(--border); }
 .lb-rank { font-size: 1rem; font-weight: 800; min-width: 28px; }
-.lb-rank.gold { color: var(--gold); }
+.lb-rank.gold { color: #FFD700; }
 .lb-rank.silver { color: #C0C0C0; }
 .lb-rank.bronze { color: #CD7F32; }
 .lb-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--bg3); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
@@ -210,8 +213,8 @@ nav { background: var(--bg2); border-bottom: 1px solid var(--border); position: 
 .section-content { animation: fadeIn .25s ease; }
 
 /* GITA VERSE */
-.verse-box { background: linear-gradient(135deg, #1A0A00, #2D1500); border: 1px solid rgba(255,215,0,.2); border-radius: var(--radius); padding: 1.5rem; margin: 1rem 0; }
-.verse-sanskrit { font-size: 1.1rem; color: var(--gold); font-style: italic; line-height: 2; margin-bottom: .75rem; }
+.verse-box { background: linear-gradient(135deg, rgba(var(--accent-rgb, 230, 126, 34), 0.18), rgba(14, 14, 20, 0.92)); border: 1px solid rgba(var(--accent-rgb, 230, 126, 34), 0.3); border-radius: var(--radius); padding: 1.5rem; margin: 1rem 0; transition: background 0.5s ease, border-color 0.5s ease; }
+.verse-sanskrit { font-size: 1.1rem; color: var(--accent-light, #f6b87e); font-style: italic; line-height: 2; margin-bottom: .75rem; }
 .verse-translation { font-size: .875rem; color: var(--text2); }
 
 .no-content { text-align: center; padding: 3rem; color: var(--text3); }
@@ -221,6 +224,48 @@ nav { background: var(--bg2); border-bottom: 1px solid var(--border); position: 
 .bm-count.show { display: inline; }
 </style>
 <link rel="stylesheet" href="spatial-explorer.css">
+<style id="accent-spatial-overrides">
+  #viewModeSwitcher {
+    border-color: rgba(var(--accent-rgb, 230, 126, 34), 0.45);
+    box-shadow:
+      0 12px 36px rgba(0, 0, 0, 0.55),
+      0 0 24px rgba(var(--accent-rgb, 230, 126, 34), 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transition: border-color 0.5s ease, box-shadow 0.5s ease;
+  }
+  #viewModeSwitcher .bkh-mode-btn.active {
+    color: #05040a;
+    background: linear-gradient(135deg, var(--accent-color, #e67e22) 0%, var(--accent-light, #f6b87e) 100%);
+    box-shadow: 0 4px 18px rgba(var(--accent-rgb, 230, 126, 34), 0.45);
+    transition: background 0.5s ease, box-shadow 0.5s ease;
+  }
+  .bkh-hud-brand {
+    border-color: rgba(var(--accent-rgb, 230, 126, 34), 0.4);
+  }
+  .bkh-hud-dot {
+    background: var(--accent-color, #e67e22);
+    box-shadow: 0 0 10px var(--accent-color, #e67e22);
+  }
+  .bkh-hud-eyebrow {
+    color: var(--accent-light, #f6b87e);
+  }
+  .bkh-edition-link:hover,
+  .bkh-edition-link.is-current {
+    border-color: var(--accent-color, #e67e22);
+    background: rgba(var(--accent-rgb, 230, 126, 34), 0.2);
+    color: var(--accent-light, #f6b87e);
+  }
+  .bkh-filter-chip.active {
+    background: linear-gradient(135deg, rgba(var(--accent-rgb, 230, 126, 34), 0.35), rgba(var(--accent-rgb, 230, 126, 34), 0.16));
+    border-color: rgba(var(--accent-rgb, 230, 126, 34), 0.7);
+  }
+  .bkh-zoom-bar {
+    border-color: rgba(var(--accent-rgb, 230, 126, 34), 0.36);
+  }
+  .bkh-node-cta {
+    background: linear-gradient(135deg, var(--accent-color, #e67e22), var(--accent-light, #f6b87e));
+  }
+</style>
 <script type="importmap">
 {
   "imports": {
@@ -2220,6 +2265,99 @@ function toggleTheme() {
   const isDark = !document.documentElement.dataset.theme;
   document.documentElement.dataset.theme = isDark ? 'light' : '';
 }
+
+// Live Accent Color Sync (CSS vars + postMessage + 3D Orbit chakra/ring tint)
+(function setupAccentSync() {
+  const latestAccent = {
+    accentColor: '#e67e22',
+    accentLight: '#f6b87e',
+    accentRgb: '230, 126, 34'
+  };
+
+  function tintSpatialOrbit() {
+    const exp = window.BharatSpatialExplorer;
+    if (!exp || !exp.chakraCore || !exp.chakraWheel) return false;
+    const { accentColor, accentLight, accentRgb } = latestAccent;
+    try {
+      if (exp.chakraCore.children[0] && exp.chakraCore.children[0].material) {
+        exp.chakraCore.children[0].material.color.set(accentColor);
+      }
+      if (exp.chakraCore.children[1] && exp.chakraCore.children[1].material) {
+        exp.chakraCore.children[1].material.color.set(accentLight);
+      }
+      const halo = exp.chakraCore.children[2];
+      if (halo && halo.material && halo.material.map && halo.material.map.image) {
+        const c = halo.material.map.image;
+        const ctx = c.getContext && c.getContext('2d');
+        if (ctx) {
+          ctx.clearRect(0, 0, c.width, c.height);
+          const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+          g.addColorStop(0, accentLight);
+          g.addColorStop(0.35, `rgba(${accentRgb}, 0.42)`);
+          g.addColorStop(1, 'rgba(5,4,10,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, c.width, c.height);
+          halo.material.map.needsUpdate = true;
+        }
+      }
+      if (exp.chakraWheel.children[0] && exp.chakraWheel.children[0].material) {
+        exp.chakraWheel.children[0].material.color.set(accentLight);
+      }
+      if (exp.chakraWheel.children[1] && exp.chakraWheel.children[1].material) {
+        exp.chakraWheel.children[1].material.color.set(accentColor);
+      }
+      if (exp.chakraWheel.children[2] && exp.chakraWheel.children[2].material) {
+        exp.chakraWheel.children[2].material.color.set(accentColor);
+      }
+    } catch (err) {
+      // Safely ignore Three.js tint errors
+    }
+    return true;
+  }
+
+  function applyIncomingAccent(payload) {
+    if (!payload) return;
+    const accentColor = payload.accentColor || payload.color;
+    const accentLight = payload.accentLight || payload.light;
+    const accentRgb = payload.accentRgb || payload.rgb;
+    const root = document.documentElement.style;
+    if (accentColor) {
+      root.setProperty('--accent-color', accentColor);
+      latestAccent.accentColor = accentColor;
+    }
+    if (accentLight) {
+      root.setProperty('--accent-light', accentLight);
+      latestAccent.accentLight = accentLight;
+    }
+    if (accentRgb) {
+      root.setProperty('--accent-rgb', accentRgb);
+      latestAccent.accentRgb = accentRgb;
+    }
+    tintSpatialOrbit();
+  }
+
+  window.addEventListener('message', (event) => {
+    const data = event && event.data;
+    if (data && data.type === 'COLOR_SHIFT') {
+      applyIncomingAccent(data);
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (e.target && e.target.closest && e.target.closest('#viewModeSwitcher .bkh-mode-btn')) {
+      setTimeout(tintSpatialOrbit, 80);
+      setTimeout(tintSpatialOrbit, 350);
+    }
+  });
+
+  const rs = document.documentElement.style;
+  const initColor = rs.getPropertyValue('--accent-color').trim();
+  const initLight = rs.getPropertyValue('--accent-light').trim();
+  const initRgb = rs.getPropertyValue('--accent-rgb').trim();
+  if (initColor || initLight || initRgb) {
+    applyIncomingAccent({ accentColor: initColor, accentLight: initLight, accentRgb: initRgb });
+  }
+})();
 
 // INIT
 showTab('home');
