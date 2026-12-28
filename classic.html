@@ -1,0 +1,2234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#FF6B00">
+<title>Bharat Knowledge Hub – by Subhadeep Roy</title>
+<link rel="manifest" href="manifest.json">
+<script>if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('/sw.js').then(r=>console.log('[SW] Registered')).catch(e=>console.log('[SW] Error',e)); }); }</script>
+<style>
+:root {
+  --primary: #FF6B00;
+  --primary-dark: #CC5500;
+  --primary-light: #FFF3E0;
+  --bg: #0D0D0D;
+  --bg2: #161616;
+  --bg3: #1E1E1E;
+  --border: #2A2A2A;
+  --text: #F0F0F0;
+  --text2: #A0A0A0;
+  --text3: #606060;
+  --gold: #FFD700;
+  --teal: #00BFA5;
+  --purple: #7C4DFF;
+  --blue: #2979FF;
+  --red: #FF5252;
+  --green: #69F0AE;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+[data-theme="light"] {
+  --bg: #FAFAFA;
+  --bg2: #FFFFFF;
+  --bg3: #F0F0F0;
+  --border: #E0E0E0;
+  --text: #1A1A1A;
+  --text2: #555555;
+  --text3: #999999;
+  --primary-light: #FFF3E0;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+
+/* NAV */
+nav { background: var(--bg2); border-bottom: 1px solid var(--border); position: sticky; top:0; z-index:100; }
+.nav-inner { max-width: 1400px; margin: 0 auto; padding: 0 1rem; display: flex; align-items: center; gap: 1rem; height: 60px; }
+.nav-logo { font-size: 1.2rem; font-weight: 700; color: var(--primary); flex-shrink: 0; cursor: pointer; }
+.nav-logo span { color: var(--gold); }
+.nav-search { flex: 1; max-width: 400px; position: relative; }
+.nav-search input { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: 99px; padding: 8px 16px 8px 36px; color: var(--text); font-size: 14px; }
+.nav-search input:focus { outline: none; border-color: var(--primary); }
+.nav-search .si { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 14px; }
+.nav-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.btn-icon { background: none; border: none; cursor: pointer; color: var(--text2); font-size: 18px; padding: 6px; border-radius: var(--radius-sm); }
+.btn-icon:hover { background: var(--bg3); color: var(--text); }
+.score-badge { background: var(--primary-light); color: var(--primary-dark); border-radius: 99px; padding: 4px 12px; font-size: 13px; font-weight: 600; }
+
+/* TABS */
+.tabs-bar { background: var(--bg2); border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+.tabs-bar::-webkit-scrollbar { display: none; }
+.tabs-inner { max-width: 1400px; margin: 0 auto; padding: 0 1rem; display: flex; gap: 0; }
+.tab { padding: 14px 18px; font-size: 13px; font-weight: 500; color: var(--text2); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; transition: all .2s; display: flex; align-items: center; gap: 6px; }
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+/* MAIN LAYOUT */
+.main { max-width: 1400px; margin: 0 auto; padding: 1.5rem 1rem; }
+
+/* HERO */
+.hero { background: linear-gradient(135deg, #1A0A00, #2D1500, #1A0A00); border: 1px solid var(--border); border-radius: var(--radius); padding: 2.5rem 2rem; margin-bottom: 2rem; position: relative; overflow: hidden; }
+.hero::before { content: "🕉"; position: absolute; right: 2rem; top: 50%; transform: translateY(-50%); font-size: 8rem; opacity: 0.05; }
+.hero h1 { font-size: clamp(1.5rem, 4vw, 2.5rem); font-weight: 800; color: var(--gold); margin-bottom: .5rem; }
+.hero p { color: var(--text2); max-width: 600px; font-size: 1rem; }
+.hero-stats { display: flex; gap: 1.5rem; margin-top: 1.5rem; flex-wrap: wrap; }
+.hstat { text-align: center; }
+.hstat-num { font-size: 1.8rem; font-weight: 800; color: var(--primary); }
+.hstat-label { font-size: 12px; color: var(--text2); }
+
+/* SECTION HEADERS */
+.section-head { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.25rem; margin-top: 2rem; }
+.section-head h2 { font-size: 1.2rem; font-weight: 700; }
+.section-head .cnt { background: var(--bg3); color: var(--text2); border-radius: 99px; padding: 2px 10px; font-size: 12px; }
+.section-head .see-all { margin-left: auto; color: var(--primary); font-size: 13px; cursor: pointer; background: none; border: none; }
+
+/* GRID CARDS */
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+.grid-4 { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .875rem; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1rem; }
+
+.card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; cursor: pointer; transition: border-color .2s, transform .15s; position: relative; overflow: hidden; }
+.card:hover { border-color: var(--primary); transform: translateY(-2px); }
+.card-icon { font-size: 2rem; margin-bottom: .75rem; display: block; }
+.card-num { position: absolute; top: 1rem; right: 1rem; background: var(--bg3); color: var(--text3); border-radius: 99px; padding: 2px 8px; font-size: 11px; font-weight: 600; }
+.card h3 { font-size: .95rem; font-weight: 700; margin-bottom: .375rem; }
+.card p { font-size: .8rem; color: var(--text2); line-height: 1.55; }
+.card-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: .75rem; }
+.tag { font-size: 11px; padding: 3px 8px; border-radius: 99px; background: var(--bg3); color: var(--text2); }
+.tag-gold { background: rgba(255,215,0,.15); color: var(--gold); }
+.tag-teal { background: rgba(0,191,165,.15); color: var(--teal); }
+.tag-purple { background: rgba(124,77,255,.15); color: var(--purple); }
+.tag-red { background: rgba(255,82,82,.15); color: var(--red); }
+.tag-blue { background: rgba(41,121,255,.15); color: var(--blue); }
+.tag-green { background: rgba(105,240,174,.15); color: var(--green); }
+
+.card-footer { display: flex; align-items: center; gap: .5rem; margin-top: 1rem; padding-top: .75rem; border-top: 1px solid var(--border); }
+.btn-sm { font-size: 12px; padding: 5px 12px; border-radius: 99px; border: 1px solid var(--border); background: none; color: var(--text2); cursor: pointer; }
+.btn-sm:hover { border-color: var(--primary); color: var(--primary); }
+.btn-research { background: rgba(41,121,255,.1); border-color: rgba(41,121,255,.3); color: var(--blue); }
+.btn-research:hover { background: rgba(41,121,255,.2); }
+.btn-animate { background: rgba(255,107,0,.1); border-color: rgba(255,107,0,.3); color: var(--primary); }
+.bookmark-btn { margin-left: auto; background: none; border: none; cursor: pointer; color: var(--text3); font-size: 16px; }
+.bookmark-btn.active { color: var(--gold); }
+
+/* DETAIL PANEL */
+.detail-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 200; display: none; align-items: flex-start; justify-content: center; padding: 1rem; overflow-y: auto; }
+.detail-overlay.open { display: flex; }
+.detail-panel { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); max-width: 720px; width: 100%; margin: 2rem auto; padding: 2rem; position: relative; }
+.detail-close { position: absolute; top: 1rem; right: 1rem; background: var(--bg3); border: none; border-radius: 99px; width: 32px; height: 32px; cursor: pointer; color: var(--text2); font-size: 18px; display: flex; align-items: center; justify-content: center; }
+.detail-close:hover { color: var(--text); }
+.detail-icon { font-size: 3rem; margin-bottom: 1rem; display: block; }
+.detail-panel h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: .5rem; }
+.detail-subtitle { color: var(--primary); font-size: .9rem; margin-bottom: 1rem; }
+.detail-body { color: var(--text2); font-size: .9rem; line-height: 1.8; }
+.detail-body h4 { color: var(--text); font-size: 1rem; margin: 1.25rem 0 .5rem; }
+.detail-body ul { padding-left: 1.25rem; }
+.detail-body ul li { margin-bottom: .375rem; }
+.detail-links { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 1.5rem; }
+.btn-primary { background: var(--primary); border: none; color: white; padding: 10px 20px; border-radius: 99px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-outline { background: none; border: 1px solid var(--border); color: var(--text); padding: 10px 20px; border-radius: 99px; font-size: 14px; cursor: pointer; }
+.btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+/* ANIMATION SCENE */
+.anim-scene { background: var(--bg3); border-radius: var(--radius); padding: 1.5rem; margin-top: 1.5rem; min-height: 200px; position: relative; overflow: hidden; }
+.anim-scene h4 { color: var(--gold); margin-bottom: 1rem; }
+.scene-frame { background: linear-gradient(180deg, #0D1B2A 0%, #1B3A2D 60%, #2D4A1B 100%); border-radius: var(--radius-sm); padding: 1rem 1.5rem; min-height: 120px; position: relative; display: flex; flex-direction: column; justify-content: flex-end; }
+.scene-text { background: rgba(0,0,0,.7); border: 1px solid rgba(255,215,0,.3); border-radius: var(--radius-sm); padding: .75rem 1rem; color: var(--gold); font-size: .875rem; font-style: italic; }
+.scene-chars { display: flex; gap: 2rem; justify-content: center; margin-bottom: 1rem; }
+.char-figure { text-align: center; }
+.char-avatar { font-size: 2.5rem; display: block; }
+.char-name { font-size: 11px; color: var(--text2); margin-top: .25rem; }
+.scene-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; }
+.scene-nav button { background: var(--bg2); border: 1px solid var(--border); color: var(--text2); padding: 6px 14px; border-radius: 99px; font-size: 12px; cursor: pointer; }
+.scene-nav button:hover { border-color: var(--primary); color: var(--primary); }
+.scene-counter { font-size: 12px; color: var(--text3); }
+
+/* QUIZ */
+.quiz-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; }
+.quiz-q { font-size: 1rem; font-weight: 600; margin-bottom: 1.25rem; }
+.quiz-options { display: grid; gap: .625rem; }
+.quiz-opt { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: .875rem 1rem; cursor: pointer; font-size: .9rem; transition: all .2s; text-align: left; color: var(--text); }
+.quiz-opt:hover { border-color: var(--primary); }
+.quiz-opt.correct { background: rgba(105,240,174,.15); border-color: var(--green); color: var(--green); }
+.quiz-opt.wrong { background: rgba(255,82,82,.15); border-color: var(--red); color: var(--red); }
+.quiz-explanation { background: var(--bg3); border-radius: var(--radius-sm); padding: 1rem; margin-top: 1rem; font-size: .875rem; color: var(--text2); display: none; }
+.quiz-explanation.show { display: block; }
+.progress-bar { height: 4px; background: var(--bg3); border-radius: 99px; margin-bottom: 1.5rem; }
+.progress-fill { height: 100%; background: var(--primary); border-radius: 99px; transition: width .4s; }
+
+/* HISTORY TIMELINE */
+.timeline { position: relative; padding-left: 2rem; }
+.timeline::before { content: ''; position: absolute; left: .625rem; top: 0; bottom: 0; width: 2px; background: var(--border); }
+.tl-item { position: relative; margin-bottom: 1.5rem; }
+.tl-dot { position: absolute; left: -1.875rem; top: .375rem; width: 12px; height: 12px; border-radius: 50%; background: var(--primary); border: 2px solid var(--bg2); }
+.tl-date { font-size: 11px; color: var(--primary); font-weight: 600; margin-bottom: .25rem; }
+.tl-title { font-size: .9rem; font-weight: 700; margin-bottom: .25rem; }
+.tl-body { font-size: .8rem; color: var(--text2); }
+
+/* CHAPTER NAV */
+.chapter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .625rem; }
+.ch-btn { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: .75rem; text-align: center; cursor: pointer; transition: all .2s; }
+.ch-btn:hover, .ch-btn.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
+.ch-num { font-size: 1.25rem; font-weight: 800; display: block; color: var(--primary); }
+.ch-name { font-size: 11px; color: var(--text2); margin-top: .25rem; }
+
+/* SEARCH RESULTS */
+.search-results { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 999; max-height: 320px; overflow-y: auto; }
+.sr-item { padding: .75rem 1rem; cursor: pointer; border-bottom: 1px solid var(--border); display: flex; gap: .75rem; align-items: flex-start; }
+.sr-item:hover { background: var(--bg3); }
+.sr-item:last-child { border-bottom: none; }
+.sr-icon { font-size: 1.25rem; flex-shrink: 0; }
+.sr-title { font-size: .875rem; font-weight: 600; }
+.sr-sub { font-size: .75rem; color: var(--text2); }
+
+/* LEADERBOARD */
+.lb-row { display: flex; align-items: center; gap: 1rem; padding: .875rem 1rem; border-bottom: 1px solid var(--border); }
+.lb-rank { font-size: 1rem; font-weight: 800; min-width: 28px; }
+.lb-rank.gold { color: var(--gold); }
+.lb-rank.silver { color: #C0C0C0; }
+.lb-rank.bronze { color: #CD7F32; }
+.lb-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--bg3); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+.lb-info { flex: 1; }
+.lb-name { font-size: .9rem; font-weight: 600; }
+.lb-score { font-size: .8rem; color: var(--text2); }
+.lb-pts { font-weight: 700; color: var(--primary); }
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+  .hero { padding: 1.5rem 1rem; }
+  .hero::before { display: none; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .hero-stats { gap: 1rem; }
+}
+
+/* FADE IN */
+@keyframes fadeIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: none; } }
+.section-content { animation: fadeIn .25s ease; }
+
+/* GITA VERSE */
+.verse-box { background: linear-gradient(135deg, #1A0A00, #2D1500); border: 1px solid rgba(255,215,0,.2); border-radius: var(--radius); padding: 1.5rem; margin: 1rem 0; }
+.verse-sanskrit { font-size: 1.1rem; color: var(--gold); font-style: italic; line-height: 2; margin-bottom: .75rem; }
+.verse-translation { font-size: .875rem; color: var(--text2); }
+
+.no-content { text-align: center; padding: 3rem; color: var(--text3); }
+
+/* Bookmarks count */
+.bm-count { background: var(--red); color: white; border-radius: 99px; padding: 1px 6px; font-size: 10px; position: relative; top: -8px; right: 4px; display: none; }
+.bm-count.show { display: inline; }
+</style>
+<link rel="stylesheet" href="spatial-explorer.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo" onclick="showTab('home')">🪔 Bharat <span>Knowledge Hub</span></div>
+    <div style="font-size:11px;color:var(--text3);white-space:nowrap;flex-shrink:0">by <strong style="color:var(--primary)">Subhadeep Roy</strong></div>
+    <div class="nav-search">
+      <span class="si">🔍</span>
+      <input id="searchInput" type="text" placeholder="Search topics, Puranas, history…" oninput="handleSearch(this.value)" onfocus="showSearchDrop()" onblur="setTimeout(hideSearchDrop,200)">
+      <div class="search-results" id="searchDrop" style="display:none"></div>
+    </div>
+    <div class="nav-actions">
+      <span class="score-badge">🏆 <span id="totalScore">0</span> pts</span>
+      <button class="btn-icon" onclick="toggleTheme()" title="Toggle theme">☀️</button>
+      <button class="btn-icon" onclick="showTab('bookmarks')" title="Bookmarks">🔖<span class="bm-count" id="bmCount">0</span></button>
+    </div>
+  </div>
+</nav>
+
+<div class="tabs-bar">
+  <div class="tabs-inner">
+    <div class="tab active" data-tab="home" onclick="showTab('home')">🏠 Home</div>
+    <div class="tab" data-tab="puranas" onclick="showTab('puranas')">📖 18 Puranas</div>
+    <div class="tab" data-tab="mahabharata" onclick="showTab('mahabharata')">⚔️ Mahabharata</div>
+    <div class="tab" data-tab="gita" onclick="showTab('gita')">🕊️ Bhagavad Gita</div>
+    <div class="tab" data-tab="ramayana" onclick="showTab('ramayana')">🏹 Ramayana</div>
+    <div class="tab" data-tab="upanishads" onclick="showTab('upanishads')">🔆 Upanishads</div>
+    <div class="tab" data-tab="vedas" onclick="showTab('vedas')">📜 4 Vedas</div>
+    <div class="tab" data-tab="history" onclick="showTab('history')">🏛️ History</div>
+    <div class="tab" data-tab="philosophy" onclick="showTab('philosophy')">🧘 Philosophy</div>
+    <div class="tab" data-tab="saints" onclick="showTab('saints')">🌸 Bhakti Saints</div>
+    <div class="tab" data-tab="yoga" onclick="showTab('yoga')">🧘 Yoga & Tantra</div>
+    <div class="tab" data-tab="temples" onclick="showTab('temples')">🛕 Sacred Sites</div>
+    <div class="tab" data-tab="sages" onclick="showTab('sages')">🌟 Sages</div>
+    <div class="tab" data-tab="quiz" onclick="showTab('quiz')">🎯 Quiz</div>
+    <div class="tab" data-tab="leaderboard" onclick="showTab('leaderboard')">🏆 Leaderboard</div>
+    <div class="tab" data-tab="bookmarks" onclick="showTab('bookmarks')">🔖 Bookmarks</div>
+  </div>
+</div>
+
+<div class="main">
+  <!-- HOME -->
+  <div id="tab-home" class="section-content">
+    <div class="hero">
+      <h1>Explore Bharat's Timeless Wisdom</h1>
+      <p>Journey through 5000+ years of Indian civilization — mythology, history, philosophy, and spirituality in one place.</p>
+      <div class="hero-stats">
+        <div class="hstat"><div class="hstat-num">4</div><div class="hstat-label">Vedas</div></div>
+        <div class="hstat"><div class="hstat-num">18</div><div class="hstat-label">Puranas</div></div>
+        <div class="hstat"><div class="hstat-num">108</div><div class="hstat-label">Upanishads</div></div>
+        <div class="hstat"><div class="hstat-num">18</div><div class="hstat-label">Gita Chapters</div></div>
+        <div class="hstat"><div class="hstat-num">18</div><div class="hstat-label">Maha Parvas</div></div>
+        <div class="hstat"><div class="hstat-num">6</div><div class="hstat-label">Darshanas</div></div>
+        <div class="hstat"><div class="hstat-num">20+</div><div class="hstat-label">Bhakti Saints</div></div>
+        <div class="hstat"><div class="hstat-num">5000+</div><div class="hstat-label">Years of History</div></div>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <h2>🔥 Quick Access</h2>
+    </div>
+    <div class="grid-4">
+      <div class="card" onclick="showTab('vedas')">
+        <span class="card-icon">📜</span>
+        <h3>4 Vedas</h3>
+        <p>Rigveda, Samaveda, Yajurveda, Atharvaveda — the oldest scriptures of humanity.</p>
+        <div class="card-tags"><span class="tag tag-gold">Eternal</span><span class="tag">Hymns</span></div>
+      </div>
+      <div class="card" onclick="showTab('saints')">
+        <span class="card-icon">🌸</span>
+        <h3>Bhakti Saints</h3>
+        <p>Mirabai, Kabir, Tukaram, Chaitanya and 20+ poet-mystics of the Bhakti movement.</p>
+        <div class="card-tags"><span class="tag tag-red">Devotion</span><span class="tag">Poetry</span></div>
+      </div>
+      <div class="card" onclick="showTab('yoga')">
+        <span class="card-icon">🧘</span>
+        <h3>Yoga & Tantra</h3>
+        <p>8 paths of yoga — Jnana, Bhakti, Karma, Raja, Kundalini, Tantra and more.</p>
+        <div class="card-tags"><span class="tag tag-teal">8 Paths</span><span class="tag">Practice</span></div>
+      </div>
+      <div class="card" onclick="showTab('temples')">
+        <span class="card-icon">🛕</span>
+        <h3>Sacred Sites</h3>
+        <p>Char Dham, 12 Jyotirlingas, 51 Shakti Peethas, 108 Divya Desams.</p>
+        <div class="card-tags"><span class="tag tag-purple">Pilgrimage</span><span class="tag">Temples</span></div>
+      </div>
+      <div class="card" onclick="showTab('upanishads')">
+        <span class="card-icon">🔆</span>
+        <h3>108 Upanishads</h3>
+        <p>All principal and minor Upanishads with key teachings, mahavakyas and wisdom.</p>
+        <div class="card-tags"><span class="tag tag-gold">Vedanta</span><span class="tag">Wisdom</span></div>
+      </div>
+      <div class="card" onclick="showTab('puranas')">
+        <span class="card-icon">📚</span>
+        <h3>18 Puranas</h3>
+        <p>All major and minor Puranas with full stories, characters and animated scenes.</p>
+        <div class="card-tags"><span class="tag tag-gold">Animated</span><span class="tag">Stories</span></div>
+      </div>
+      <div class="card" onclick="showTab('mahabharata')">
+        <span class="card-icon">⚔️</span>
+        <h3>Mahabharata Parvas</h3>
+        <p>All 18 Parvas chapter by chapter with timelines and character maps.</p>
+        <div class="card-tags"><span class="tag tag-red">Epic</span><span class="tag">Timeline</span></div>
+      </div>
+      <div class="card" onclick="showTab('gita')">
+        <span class="card-icon">🕊️</span>
+        <h3>Bhagavad Gita</h3>
+        <p>18 chapters with Sanskrit shlokas, translations and life lessons.</p>
+        <div class="card-tags"><span class="tag tag-teal">Shlokas</span><span class="tag">Wisdom</span></div>
+      </div>
+      <div class="card" onclick="showTab('history')">
+        <span class="card-icon">🏛️</span>
+        <h3>Indian History</h3>
+        <p>Ancient, Medieval and Modern India — detailed articles with maps.</p>
+        <div class="card-tags"><span class="tag tag-blue">3 Eras</span><span class="tag">Maps</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 18 PURANAS -->
+  <div id="tab-puranas" class="section-content" style="display:none">
+    <div class="section-head">
+      <h2>📖 The 18 Mahapuranas</h2>
+      <span class="cnt">18 Puranas</span>
+    </div>
+    <p style="color:var(--text2);font-size:.9rem;margin-bottom:1.5rem;">The Mahapuranas are 18 sacred texts encoding Hindu cosmology, history, mythology, and philosophy. Click any Purana to explore its stories, characters, and animated scenes.</p>
+    <div class="grid-3" id="puranas-grid"></div>
+  </div>
+
+  <!-- MAHABHARATA -->
+  <div id="tab-mahabharata" class="section-content" style="display:none">
+    <div class="section-head">
+      <h2>⚔️ Mahabharata — 18 Parvas</h2>
+      <span class="cnt">18 Parvas</span>
+    </div>
+    <p style="color:var(--text2);font-size:.9rem;margin-bottom:1.5rem;">The Mahabharata, authored by Sage Vyasa, is the world's longest epic poem with 100,000 verses. Explore all 18 parvas with their key events, characters, and moral lessons.</p>
+    <div class="chapter-grid" id="parva-nav"></div>
+    <div id="parva-content" style="margin-top:1.5rem"></div>
+  </div>
+
+  <!-- GITA -->
+  <div id="tab-gita" class="section-content" style="display:none">
+    <div class="section-head">
+      <h2>🕊️ Bhagavad Gita — 18 Chapters</h2>
+      <span class="cnt">700 Shlokas</span>
+    </div>
+    <p style="color:var(--text2);font-size:.9rem;margin-bottom:1.5rem;">The Bhagavad Gita, a 700-verse conversation between Krishna and Arjuna on the battlefield of Kurukshetra, is a timeless guide to dharma, duty, and self-realization.</p>
+    <div class="chapter-grid" id="gita-nav"></div>
+    <div id="gita-content" style="margin-top:1.5rem"></div>
+  </div>
+
+  <!-- RAMAYANA -->
+  <div id="tab-ramayana" class="section-content" style="display:none">
+    <div class="section-head">
+      <h2>🏹 Ramayana — The Eternal Epic</h2>
+      <span class="cnt">7 Kandas</span>
+    </div>
+    <div class="grid-3" id="ramayana-grid"></div>
+  </div>
+
+  <!-- HISTORY -->
+  <div id="tab-history" class="section-content" style="display:none">
+    <div class="section-head">
+      <h2>🏛️ Indian History</h2>
+    </div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem" id="history-era-nav">
+      <button class="btn-sm active" onclick="showEra('ancient',this)" style="border-color:var(--primary);color:var(--primary)">Ancient India</button>
+      <button class="btn-sm" onclick="showEra('medieval',this)">Medieval India</button>
+      <button class="btn-sm" onclick="showEra('modern',this)">Modern India</button>
+    </div>
+    <div id="history-content"></div>
+  </div>
+
+  <!-- PHILOSOPHY -->
+  <div id="tab-philosophy" class="section-content" style="display:none">
+    <div class="section-head">
+      <h2>🧘 Indian Philosophy — 6 Darshanas</h2>
+    </div>
+    <div class="grid-3" id="philosophy-grid"></div>
+  </div>
+
+  <!-- SAGES -->
+  <div id="tab-sages" class="section-content" style="display:none">
+    <div class="section-head">
+      <h2>🌟 Sages & Great Personalities</h2>
+    </div>
+    <div class="grid-3" id="sages-grid"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="tab-quiz" class="section-content" style="display:none">
+    <div class="section-head">
+      <h2>🎯 Knowledge Quiz</h2>
+    </div>
+    <div id="quiz-home-area"></div>
+    <div id="quiz-area"></div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div id="tab-leaderboard" class="section-content" style="display:none">
+    <div class="section-head"><h2>🏆 Global Leaderboard</h2></div>
+    <div id="lb-content"></div>
+  </div>
+
+  <!-- UPANISHADS -->
+  <div id="tab-upanishads" class="section-content" style="display:none">
+    <div class="section-head">
+      <h2>🔆 Upanishads — The Ocean of Wisdom</h2>
+      <span class="cnt">108 Upanishads</span>
+    </div>
+    <p style="color:var(--text2);font-size:.9rem;margin-bottom:1rem">The Upanishads are the philosophical crown of the Vedas — 108 texts exploring the nature of Brahman (ultimate reality), Atman (the soul), and the path to liberation (moksha). The 12 principal Upanishads are the most studied.</p>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem" id="upanishad-filter">
+      <button class="btn-sm" style="border-color:var(--primary);color:var(--primary)" onclick="filterUpanishads('all',this)">All 108</button>
+      <button class="btn-sm" onclick="filterUpanishads('principal',this)">12 Principal</button>
+      <button class="btn-sm" onclick="filterUpanishads('rigveda',this)">Rigveda</button>
+      <button class="btn-sm" onclick="filterUpanishads('samaveda',this)">Samaveda</button>
+      <button class="btn-sm" onclick="filterUpanishads('yajurveda',this)">Yajurveda</button>
+      <button class="btn-sm" onclick="filterUpanishads('atharvaveda',this)">Atharvaveda</button>
+    </div>
+    <div class="grid-3" id="upanishads-grid"></div>
+  </div>
+
+  <!-- VEDAS -->
+  <div id="tab-vedas" class="section-content" style="display:none">
+    <div class="section-head"><h2>📜 The Four Vedas</h2><span class="cnt">4 Vedas · 20,000+ hymns</span></div>
+    <p style="color:var(--text2);font-size:.9rem;margin-bottom:1.5rem">The Vedas are the oldest scriptures of humanity — eternal knowledge (Sanatana Dharma) heard by ancient sages in deep meditation. Each Veda has four layers: Samhitas (hymns), Brahmanas (rituals), Aranyakas (forest teachings), and Upanishads (philosophy).</p>
+    <div class="grid-3" id="vedas-grid"></div>
+  </div>
+
+  <!-- BHAKTI SAINTS -->
+  <div id="tab-saints" class="section-content" style="display:none">
+    <div class="section-head"><h2>🌸 Bhakti Saints & Poet-Mystics</h2><span class="cnt">20+ Saints</span></div>
+    <p style="color:var(--text2);font-size:.9rem;margin-bottom:1.5rem">The Bhakti movement (600–1800 CE) transformed India through ecstatic devotional poetry. Saints from every caste and region sang of the divine in vernacular languages, dissolving barriers of birth, gender, and learning.</p>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem" id="saints-filter">
+      <button class="btn-sm" style="border-color:var(--primary);color:var(--primary)" onclick="filterSaints('all',this)">All Saints</button>
+      <button class="btn-sm" onclick="filterSaints('north',this)">North India</button>
+      <button class="btn-sm" onclick="filterSaints('south',this)">South India</button>
+      <button class="btn-sm" onclick="filterSaints('east',this)">East India</button>
+      <button class="btn-sm" onclick="filterSaints('west',this)">West India</button>
+    </div>
+    <div class="grid-3" id="saints-grid"></div>
+  </div>
+
+  <!-- YOGA & TANTRA -->
+  <div id="tab-yoga" class="section-content" style="display:none">
+    <div class="section-head"><h2>🧘 Yoga Traditions & Tantra</h2><span class="cnt">8 Paths</span></div>
+    <p style="color:var(--text2);font-size:.9rem;margin-bottom:1.5rem">Yoga is far more than physical postures — it is the complete science of union with the divine. India developed multiple paths of yoga to suit different temperaments, each a complete system of transformation.</p>
+    <div class="grid-3" id="yoga-grid"></div>
+  </div>
+
+  <!-- SACRED SITES -->
+  <div id="tab-temples" class="section-content" style="display:none">
+    <div class="section-head"><h2>🛕 Sacred Sites of India</h2><span class="cnt">Char Dham · Jyotirlingas · Shakti Peethas</span></div>
+    <p style="color:var(--text2);font-size:.9rem;margin-bottom:1.5rem">India's sacred geography is itself a living scripture — every mountain, river, and temple a point where the divine and human worlds intersect. Explore the holiest pilgrimage sites.</p>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem" id="temples-filter">
+      <button class="btn-sm" style="border-color:var(--primary);color:var(--primary)" onclick="filterTemples('all',this)">All Sites</button>
+      <button class="btn-sm" onclick="filterTemples('chardham',this)">Char Dham</button>
+      <button class="btn-sm" onclick="filterTemples('jyotirlinga',this)">12 Jyotirlingas</button>
+      <button class="btn-sm" onclick="filterTemples('shaktipeeth',this)">51 Shakti Peethas</button>
+      <button class="btn-sm" onclick="filterTemples('divyadesam',this)">108 Divya Desams</button>
+    </div>
+    <div class="grid-3" id="temples-grid"></div>
+  </div>
+
+  <!-- BOOKMARKS -->
+  <div id="tab-bookmarks" class="section-content" style="display:none">
+    <div class="section-head"><h2>🔖 Your Bookmarks</h2></div>
+    <div id="bookmarks-content"></div>
+  </div>
+</div>
+
+<!-- DETAIL OVERLAY -->
+<div class="detail-overlay" id="detailOverlay">
+  <div class="detail-panel" id="detailPanel">
+    <button class="detail-close" onclick="closeDetail()">✕</button>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<script>
+// ==================== DATA ====================
+
+const PURANAS = [
+  { id:'vishnu', icon:'🔱', name:'Vishnu Purana', deity:'Vishnu', verses:'23,000', category:'Vaishnava', tag:'tag-blue',
+    summary:'One of the earliest and most complete Puranas, focusing on Vishnu\'s avatars, cosmic creation, and the genealogy of kings.',
+    stories:['Creation of the Universe by Brahma under Vishnu\'s command','Dhruva — the child devotee who attained the Pole Star','Prahlada and Hiranyakashipu — devotion vs demonic pride','Samudra Manthan — the churning of the cosmic ocean','The 10 Avatars (Dashavatara) of Lord Vishnu'],
+    scenes:[{chars:['🔱 Vishnu','🐍 Shesha'],text:'"In the beginning, Vishnu rested on the infinite serpent Ananta, and from His navel sprouted the lotus, and within it Brahma awakened..."',bg:'#0D1B2A'},
+            {chars:['👦 Dhruva','🙏 Mother'],text:'"O child, seek only the supreme Lord Vishnu — no king, no power, but He alone can grant what you seek." Dhruva, only five years old, set out for the forest...',bg:'#1B2A1B'},
+            {chars:['😈 Hiranyakashipu','🧒 Prahlada'],text:'"Where is your Vishnu? Is He in this pillar?" With a roar that shook the heavens, Hiranyakashipu struck the column — and from within it emerged the Narasimha...',bg:'#2A0D0D'}]
+  },
+  { id:'shiva', icon:'🌙', name:'Shiva Purana', deity:'Shiva', verses:'24,000', category:'Shaiva', tag:'tag-purple',
+    summary:'Contains the glory of Shiva, the creation of Shivalingas, stories of Sati and Parvati, and the origin of the 12 Jyotirlingas.',
+    stories:['Sati\'s sacrifice and Shiva\'s cosmic grief','Marriage of Shiva and Parvati','Birth of Ganesha and Kartikeya','Destruction of Tripura (three demon cities)','The 12 Jyotirlingas and their origins'],
+    scenes:[{chars:['🌙 Shiva','🌺 Sati'],text:'"I cannot bear to hear my father insult you," Sati said to Shiva. "I will go and demand an answer." And though Shiva begged her not to, her love drove her forward...',bg:'#1A0D2A'},
+            {chars:['🏔️ Himavan','🌹 Parvati'],text:'"She undertook the most severe penance — standing on one leg, fasting for months, meditating through rain and snow — until even the gods trembled at her devotion...',bg:'#0D2A1A'}]
+  },
+  { id:'bhagavata', icon:'🌟', name:'Bhagavata Purana', deity:'Krishna/Vishnu', verses:'18,000', category:'Vaishnava', tag:'tag-gold',
+    summary:'The most celebrated of all Puranas. Book 10 describes Krishna\'s entire life — the most beloved of all Hindu scriptures.',
+    stories:['Birth of Krishna in Mathura prison','Killing of Putana the demoness','Govardhana Parvat — holding the mountain','Rasa Lila — the divine dance','Kaliya Naag — taming the serpent','Sudama — friendship and devotion','Mahabharata and Bhagavad Gita context'],
+    scenes:[{chars:['👶 Baby Krishna','💃 Yashoda'],text:'"Yashoda looked into the child\'s mouth to scold him for eating mud — and saw within it the entire universe, all the galaxies and planets, all creation spinning in those tiny jaws..."',bg:'#1A1500'},
+            {chars:['🐍 Kaliya','🕺 Krishna'],text:'"Krishna leapt onto the thousand-hooded serpent Kaliya and danced upon his heads — each stomp sending the serpent\'s venom into the river — until Kaliya submitted...',bg:'#001A0D'}]
+  },
+  { id:'brahma', icon:'🌸', name:'Brahma Purana', deity:'Brahma', verses:'10,000', category:'Brahma', tag:'tag-teal',
+    summary:'One of the oldest Mahapuranas, also called Adi Purana. Describes creation, the holy city of Puri (Jagannath), and sacred rivers.',
+    stories:['Brahma\'s creation of the universe','Story of Jagannath Puri and Nilamadhava','The sacred Mahanadi and Godavari rivers','Solar and lunar dynasties','Legend of Satarupa'],
+    scenes:[{chars:['🌸 Brahma','🌍 Earth'],text:'"From the great void, Brahma arose on the golden lotus, and separating night from day, water from land, he fashioned a world where life could flourish..."',bg:'#1A0A14'}]
+  },
+  { id:'brahmaanda', icon:'🌌', name:'Brahmanda Purana', deity:'Brahma', verses:'12,000', category:'Brahma', tag:'tag-purple',
+    summary:'Describes the cosmic egg (Brahmanda), the geography of creation, and contains the Adhyatma Ramayana and Lalita Sahasranama.',
+    stories:['The cosmic egg and birth of creation','Lalita Sahasranama — 1000 names of the Goddess','Adhyatma Ramayana — spiritual Ramayana','Parashurama\'s birth and mission','Genealogy of the solar dynasty'],
+    scenes:[{chars:['🥚 Brahmanda','✨ Creation'],text:'"The golden egg floated on the primordial waters for a thousand divine years. Then it split — above became heaven, below became earth, and between them arose all the worlds..."',bg:'#0D0D2A'}]
+  },
+  { id:'brahmavaivarta', icon:'🌺', name:'Brahmavaivarta Purana', deity:'Krishna/Radha', verses:'18,000', category:'Vaishnava', tag:'tag-gold',
+    summary:'Focuses on Radha-Krishna\'s divine love, Brahma\'s creation through transformation, and the glory of Goloka (Krishna\'s heavenly abode).',
+    stories:['Radha and Krishna in Goloka','Birth of Ganesha from Parvati','Savitri and Satyavan — love beyond death','Story of Narada and the Maya of Vishnu','Prakrti and her daughters — cosmic feminine'],
+    scenes:[{chars:['🌺 Radha','🕺 Krishna'],text:'"In the eternal realm of Goloka, Radha and Krishna dance together in the rasa mandala — their love so pure it sustains all three worlds..."',bg:'#1A000D'}]
+  },
+  { id:'garuda', icon:'🦅', name:'Garuda Purana', deity:'Vishnu/Garuda', verses:'19,000', category:'Vaishnava', tag:'tag-blue',
+    summary:'Contains knowledge about life, death, afterlife, heaven, hell, and the journey of the soul. Read during funeral rites.',
+    stories:['Garuda\'s birth and quest for Amrita','The journey of the soul after death','Descriptions of Yamaloka and its punishments','14 types of hells (Narakas)','Path to liberation (moksha)'],
+    scenes:[{chars:['🦅 Garuda','🌊 Ocean'],text:'"To free his mother Vinata from slavery, Garuda flew across the universe to the ocean of gods and stole the amrita — the nectar of immortality — from the very hands of Indra..."',bg:'#001A1A'}]
+  },
+  { id:'narada', icon:'🎵', name:'Narada Purana', deity:'Narada/Vishnu', verses:'25,000', category:'Vaishnava', tag:'tag-teal',
+    summary:'A conversation between Narada and Sanaka. Contains astrology, grammar, dharma, music theory, and yoga.',
+    stories:['Narada\'s previous life as a servant\'s son','How Narada became a divine sage','Principles of dharma for householders','The science of Sangita (music) and Natya','Astronomy and the motion of planets'],
+    scenes:[{chars:['🎵 Narada','🙏 Devotees'],text:'"Narada, carrying his veena across all three worlds, played the name of Hari so sweetly that even the stones would weep with devotion..."',bg:'#001A1A'}]
+  },
+  { id:'markandeya', icon:'☀️', name:'Markandeya Purana', deity:'Devi/Various', verses:'9,000', category:'Mixed', tag:'tag-red',
+    summary:'Contains the Devi Mahatmya (Durga Saptashati) — the most important text on the Divine Mother, describing her battles against demons.',
+    stories:['Devi Mahatmya — Durga slays Mahishasura','Battle of Chanda and Munda','Slaying of Raktabija (the blood-seeded demon)','Kali\'s cosmic dance after battle','Jaimini\'s questions about the Mahabharata'],
+    scenes:[{chars:['⚔️ Durga','🐃 Mahishasura'],text:'"The demon Mahishasura, who had defeated even Indra, trembled when the divine light of all the gods merged into one form — and from that radiance, the Goddess arose..."',bg:'#2A0000'}]
+  },
+  { id:'agni', icon:'🔥', name:'Agni Purana', deity:'Agni', verses:'15,400', category:'Mixed', tag:'tag-red',
+    summary:'An encyclopedic Purana containing almost all topics: warfare, medicine, grammar, metrics, astrology, archery, rituals, and statecraft.',
+    stories:['Avatars of Vishnu with detailed descriptions','Architecture of temples (Vastu Shastra)','Military science and weapons','Ayurveda and herbal medicine','Rules of poetry and Sanskrit grammar'],
+    scenes:[{chars:['🔥 Agni','📚 Vasistha'],text:'"Agni, the fire god and keeper of sacred knowledge, transmitted to the sage Vasistha the full encyclopedia of creation — from the making of weapons to the healing of diseases..."',bg:'#1A0500'}]
+  },
+  { id:'bhavishya', icon:'🔮', name:'Bhavishya Purana', deity:'Surya', verses:'14,500', category:'Mixed', tag:'tag-gold',
+    summary:'Contains prophecies (bhavishya = future). Includes stories of Surya worship, rituals, festivals, and accounts of future events.',
+    stories:['Prophecies about the Kali Yuga','Satanarayana Vrat — the auspicious fast','Surya worship and solar rituals','Story of Vikramaditya and Shalivahana','Origin of various festivals and vrats'],
+    scenes:[{chars:['☀️ Surya','🏹 Arjuna'],text:'"The solar deity Surya spoke: In the dark age of Kali, when dharma shrinks to one quarter, even a little devotion shall carry great merit — for the difficulty itself is the offering..."',bg:'#1A0D00'}]
+  },
+  { id:'linga', icon:'🌑', name:'Linga Purana', deity:'Shiva (Linga form)', verses:'11,000', category:'Shaiva', tag:'tag-purple',
+    summary:'Glorifies Shiva in his Linga (pillar of light) form. Contains the story of the cosmic pillar of fire and Shiva\'s 28 avatars.',
+    stories:['The infinite pillar of fire between Brahma and Vishnu','Origin of the Shivalinga','28 avatars of Shiva','Destruction and recreation of the universe','Lakulisha — the last avatar of Shiva'],
+    scenes:[{chars:['🌑 Shiva Linga','🌸 Brahma'],text:'"Brahma flew upward as a swan for a thousand years seeking the crown of the pillar, while Vishnu dug downward as a boar for equal time — neither found the end. Then Shiva revealed himself..."',bg:'#0D001A'}]
+  },
+  { id:'varaha', icon:'🐗', name:'Varaha Purana', deity:'Vishnu (Varaha)', verses:'24,000', category:'Vaishnava', tag:'tag-blue',
+    summary:'Centers on Vishnu\'s Varaha (boar) avatar who rescues the earth from the demon Hiranyaksha at the bottom of the cosmic ocean.',
+    stories:['Varaha rescues Prithvi (Earth) from Hiranyaksha','Geography of sacred India — holy rivers and tirthas','Story of Dhruvam and his penance','Vishnu\'s conversation with Dharani (Earth)','Descriptions of Svarga and Patala'],
+    scenes:[{chars:['🐗 Varaha','🌍 Prithvi'],text:'"The great boar plunged into the cosmic waters, following Earth\'s cries from the depths. He lifted her on his tusks and ascended — and as he rose, creation itself was restored..."',bg:'#001A0D'}]
+  },
+  { id:'vamana', icon:'👣', name:'Vamana Purana', deity:'Vishnu (Vamana)', verses:'10,000', category:'Vaishnava', tag:'tag-teal',
+    summary:'Describes Vishnu\'s Vamana (dwarf) avatar who defeats the demon-king Bali with three cosmic strides.',
+    stories:['Bali\'s conquest of heaven and the gods','Vamana\'s birth as son of Kashyapa','The three steps that measured the universe','Bali\'s generosity and humility before Vishnu','Bali\'s boon to rule Patala'],
+    scenes:[{chars:['👣 Vamana','👑 Bali'],text:'"With the first step Vamana covered the earth. With the second, he covered all the heavens. For the third step, Bali offered his own head — and Vishnu, pleased, pressed him gently into Patala..."',bg:'#001A1A'}]
+  },
+  { id:'kurma', icon:'🐢', name:'Kurma Purana', deity:'Vishnu (Kurma)', verses:'17,000', category:'Vaishnava', tag:'tag-blue',
+    summary:'Describes Vishnu\'s Kurma (tortoise) avatar who supports the Mandara mountain during the churning of the cosmic ocean.',
+    stories:['Samudra Manthan — churning of the ocean','Kurma supporting Mount Mandara','14 gems emerging from the ocean','Amrita and its theft by demons','Lakshmi arising from the ocean'],
+    scenes:[{chars:['🐢 Kurma','⛰️ Mandara'],text:'"When the great mountain began to sink into the ocean bed, Vishnu descended as a mighty tortoise and offered his back as the cosmic pivot. The churning continued for a thousand years..."',bg:'#001A2A'}]
+  },
+  { id:'matsya', icon:'🐟', name:'Matsya Purana', deity:'Vishnu (Matsya)', verses:'14,000', category:'Vaishnava', tag:'tag-teal',
+    summary:'One of the oldest Puranas. Describes Vishnu\'s Matsya (fish) avatar who saves the Vedas and the sage Manu from the great flood.',
+    stories:['The great flood and Manu\'s ark','Matsya rescuing the Vedas from Shankhasura','Creation and dissolution of the universe','History of the solar and lunar dynasties','Description of Dhruva and Prahlada'],
+    scenes:[{chars:['🐟 Matsya','⛵ Manu'],text:'"Manu, finding a tiny fish in his water pot, nurtured it until it grew to fill the ocean. Then it spoke: I am Vishnu. Build a great boat — the flood is coming..."',bg:'#001A1A'}]
+  },
+  { id:'padma', icon:'🌸', name:'Padma Purana', deity:'Vishnu/Brahma', verses:'55,000', category:'Vaishnava', tag:'tag-gold',
+    summary:'The second largest Purana. Describes the lotus (padma) at creation, Rama\'s story in great detail, and the greatness of Vishnu.',
+    stories:['Brahma emerging from the lotus navel of Vishnu','Detailed Ramayana — Rama\'s exile and return','Story of Uttarakanda — Sita\'s exile','Shiva-Parvati conversation on dharma','Greatness of various Vishnu temples'],
+    scenes:[{chars:['🌸 Lotus','🌸 Brahma'],text:'"In the beginning there was only water and Vishnu asleep on Ananta. From his navel sprouted a golden lotus, and within its thousand petals Brahma awakened to create..."',bg:'#1A0A00'}]
+  },
+  { id:'skanda', icon:'⚡', name:'Skanda Purana', deity:'Kartikeya/Skanda', verses:'81,000', category:'Shaiva', tag:'tag-red',
+    summary:'The largest of all Puranas. Contains tirthamahātmyas (glories of pilgrimage sites), Shiva stories, and the birth and glory of Kartikeya.',
+    stories:['Birth of Kartikeya from Shiva\'s third eye','Kartikeya\'s war against Tarakasura','The six faces of Kartikeya (Shanmukha)','Kashi (Varanasi) Mahatmya — glory of the city','Pilgrimage to 108 sacred sites of India'],
+    scenes:[{chars:['⚡ Kartikeya','😈 Tarakasura'],text:'"From the fire of Shiva\'s third eye, born of the six Krittikas who nursed him, Kartikeya arose — six-headed, twelve-armed, mounted on his peacock — to end the demon Taraka\'s reign of terror..."',bg:'#2A0A00'}]
+  }
+];
+
+const PARVAS = [
+  {num:1,name:'Adi Parva',title:'The Book of the Beginning',icon:'🌅',
+   summary:'The first parva introduces the Kuru dynasty, the birth of the Pandavas and Kauravas, their education under Drona, and the rivalry that sets the stage for the great war.',
+   events:['Birth of Dhritarashtra, Pandu, and Vidura','Marriage of Kunti and Pandu — curse of Kindama','Miraculous births of the five Pandavas','Kauravas\' birth (100 sons of Gandhari)','Drona becomes teacher of the princes','Arjuna wins the Draupadi Swayamvara'],
+   characters:['Vyasa','Bhishma','Drona','Arjuna','Duryodhana'],
+   lesson:'The seeds of a great conflict are planted in jealousy, pride, and dharmic dilemmas from the very beginning.'
+  },
+  {num:2,name:'Sabha Parva',title:'The Book of the Assembly Hall',icon:'🏛️',
+   summary:'Yudhishthira\'s Rajasuya sacrifice, the magnificent Maya Sabha, and the fateful game of dice where the Pandavas lose everything.',
+   events:['Construction of Maya Sabha by Maya Danava','Yudhishthira\'s Rajasuya — slaying of Jarasandha','The dice game — Duryodhana vs Yudhishthira','Draupadi vastraharan (disrobing) — Krishna saves','Pandavas exiled for 12 years + 1 year incognito'],
+   characters:['Shakuni','Draupadi','Krishna','Yudhishthira','Bhima'],
+   lesson:'Dharma tested: when should a king decline a challenge? The dice game shows how attachment and ego destroy even the wisest.'
+  },
+  {num:3,name:'Vana Parva',title:'The Book of the Forest',icon:'🌳',
+   summary:'The longest parva. The Pandavas\' 12 years in the forest, filled with stories of other heroes, Arjuna\'s quest for divine weapons, and the pilgrimage to holy sites.',
+   events:['Arjuna\'s penance for divine weapons from Shiva','Arjuna\'s visit to Indra\'s heaven','Story of Nala and Damayanti','Story of Savitri and Satyavan','Story of Karna and Indra (giving of kavach-kundala)','Meeting of Bhima and Hanuman'],
+   characters:['Arjuna','Indra','Shiva','Yudhishthira','Bhima','Hanuman'],
+   lesson:'The forest years teach patience, wisdom, and the acquisition of dharmic power through austerity — not war.'
+  },
+  {num:4,name:'Virata Parva',title:'The Book of Virata',icon:'🎭',
+   summary:'The Pandavas\' 13th year in disguise at King Virata\'s court. Tests of identity, honour, and patience.',
+   events:['Pandavas take disguises — Yudhishthira as Kanka','Draupadi as Sairandhri (servant)','Bhima kills Kichaka — protector of Draupadi','Arjuna as Brihannala teaches Uttara dance','Kauravas\' cattle raid — Arjuna\'s identity revealed'],
+   characters:['Virata','Kichaka','Uttara','Arjuna (as Brihannala)','Draupadi'],
+   lesson:'True identity cannot be hidden. The Pandavas\' patience and honour under disguise reveal their character.'
+  },
+  {num:5,name:'Udyoga Parva',title:'The Book of Effort',icon:'🕊️',
+   summary:'The final peace negotiations before war. Krishna\'s mission as messenger, Karna\'s conflict of loyalties, and the gathering of armies.',
+   events:['Krishna\'s peace mission to Hastinapura','Duryodhana refuses to give 5 villages to Pandavas','Krishna reveals his cosmic form to Duryodhana','Krishna\'s private offer to Karna','Great armies assemble on both sides'],
+   characters:['Krishna','Duryodhana','Karna','Bhishma','Vidura'],
+   lesson:'Even when war is inevitable, the wise exhaust every peaceful option. Karna\'s dilemma shows the tragedy of misplaced loyalty.'
+  },
+  {num:6,name:'Bhishma Parva',title:'The Book of Bhishma',icon:'⚔️',
+   summary:'The first 10 days of the Kurukshetra war under Bhishma\'s command. Contains the Bhagavad Gita — the greatest philosophical dialogue ever.',
+   events:['Arrangement of armies at Kurukshetra','Arjuna\'s moral crisis and the Bhagavad Gita','Bhishma commands Kauravas for 10 days','Bhishma\'s strategy to protect Karna\'s honour','Arjuna pierces Bhishma with arrows — he falls'],
+   characters:['Bhishma','Arjuna','Krishna','Drona','Duryodhana'],
+   lesson:'The Gita teaches: do your duty without attachment to results. Arjuna\'s crisis mirrors every human being\'s dharmic dilemma.'
+  },
+  {num:7,name:'Drona Parva',title:'The Book of Drona',icon:'🏹',
+   summary:'Days 11-15 of the war. Drona commands the Kauravas, the death of Abhimanyu in the Chakravyuha, and the controversial killing of Drona.',
+   events:['Drona forms the Chakravyuha formation','Abhimanyu enters but cannot exit — heroic death','Arjuna\'s terrible vow to kill Jayadratha before sunset','Jayadratha slain as the sun sets then reappears','Drona killed through the lie about Ashvatthama'],
+   characters:['Drona','Abhimanyu','Arjuna','Jayadratha','Dhrishtadyumna'],
+   lesson:'Abhimanyu\'s death reveals the cruelty of war — even the innocent and heroic are consumed by its fire.'
+  },
+  {num:8,name:'Karna Parva',title:'The Book of Karna',icon:'☀️',
+   summary:'Days 16-17. Karna commands the Kauravas. The greatest duel in the epic — Karna vs Arjuna — and Karna\'s tragic death.',
+   events:['Karna becomes commander of Kauravas','Karna\'s chariot wheel sinks — he is helpless','Arjuna shoots Karna in an act Krishna justifies','Kunti reveals to Karna he is her firstborn','Karna\'s charitable nature — giving armour and earrings'],
+   characters:['Karna','Arjuna','Krishna','Shalya','Duryodhana'],
+   lesson:'Karna is perhaps the epic\'s greatest tragedy — a hero of unmatched virtue and generosity destroyed by birth circumstances and wrong allegiance.'
+  },
+  {num:9,name:'Shalya Parva',title:'The Book of Shalya',icon:'🌊',
+   summary:'Day 18 and aftermath. Shalya\'s brief command, Duryodhana\'s last stand, and the end of the Kaurava army.',
+   events:['Shalya becomes the last Kaurava commander','Nakula and Sahadeva kill the remaining heroes','Duryodhana hides in the Dvaipayana lake','Bhima challenges Duryodhana to a mace fight','Duryodhana falls — Pandavas win the war'],
+   characters:['Shalya','Duryodhana','Bhima','Yudhishthira','Ashvatthama'],
+   lesson:'Even when all is lost, dharma requires meeting one\'s end with dignity. Duryodhana dies as a warrior, not a coward.'
+  },
+  {num:10,name:'Sauptika Parva',title:'The Sleeping Warriors',icon:'🌑',
+   summary:'Ashvatthama\'s horrific night attack on the sleeping Pandava camp, killing the Upapandavas. The curse of Brahmastra.',
+   events:['Ashvatthama, Kripacharya, and Kritavarma enter the sleeping camp','All five sons of Draupadi slain while asleep','Ashvatthama releases Brahmastra against Uttara\'s womb','Arjuna counters with his own Brahmastra','Ashvatthama cursed by Krishna — wanders for 3000 years'],
+   characters:['Ashvatthama','Draupadi','Arjuna','Krishna','Uttara'],
+   lesson:'Even victory carries grief. War\'s atrocities do not end with the last battle cry — vengeance creates new cycles of sorrow.'
+  },
+  {num:11,name:'Stri Parva',title:'The Book of Women',icon:'🌸',
+   summary:'The lament of the women — Gandhari, Kunti, Draupadi — over the dead. Gandhari\'s curse of Krishna.',
+   events:['Dhritarashtra embraces Bhima — iron statue saves Bhima','Gandhari confronts Krishna — curses him','Gandhari\'s curse: Yadava clan will destroy itself','The burning of 18 Akshauhinisof soldiers','Yudhishthira\'s grief for all who died'],
+   characters:['Gandhari','Kunti','Draupadi','Yudhishthira','Krishna'],
+   lesson:'The most powerful anti-war section of the epic. The grief of mothers transcends victory and defeat.'
+  },
+  {num:12,name:'Shanti Parva',title:'The Book of Peace',icon:'🕊️',
+   summary:'The longest philosophical parva. Bhishma, lying on his bed of arrows, teaches Yudhishthira all of dharma — statecraft, kingship, ethics, and liberation.',
+   events:['Bhishma instructs Yudhishthira on Rajadharma','Teachings on Apad Dharma (dharma in crisis)','Moksha Dharma — path to liberation','Yudhishthira\'s coronation as king','The philosophy of time, karma, and the soul'],
+   characters:['Bhishma','Yudhishthira','Krishna','Arjuna','Narada'],
+   lesson:'Governance requires more than military power — wisdom, compassion, and dharma form the foundation of a just kingdom.'
+  },
+  {num:13,name:'Anushasana Parva',title:'The Book of Instructions',icon:'📖',
+   summary:'Bhishma\'s final teachings on charity, truth, virtue, and the proper conduct of life before he departs for heaven.',
+   events:['Bhishma teaches on the power of charity (dana)','Rules of conduct for all four ashramas','Stories of truth and its cosmic power','Description of Vishnu Sahasranama (1000 names)','Bhishma\'s death and ascent to Svarga'],
+   characters:['Bhishma','Yudhishthira','Kunti','Krishna'],
+   lesson:'The Vishnu Sahasranama is one of the greatest gifts of the Mahabharata — chanting it is said to grant wisdom, peace and liberation.'
+  },
+  {num:14,name:'Ashvamedhika Parva',title:'The Horse Sacrifice',icon:'🐴',
+   summary:'Yudhishthira performs the Ashvamedha (horse sacrifice) to cleanse the sin of killing relatives in war.',
+   events:['Arjuna accompanies the sacred horse across India','Arjuna battles Babhruvahana — his own son','Ulupi revives Arjuna with a gem','Vrishakethu (Karna\'s son) joins the Pandavas','Vyasa recites the full Mahabharata at the sacrifice'],
+   characters:['Arjuna','Babhruvahana','Ulupi','Subhadra','Yudhishthira'],
+   lesson:'Even a world-conqueror must perform atonement. The Ashvamedha reminds us that no victory is without moral responsibility.'
+  },
+  {num:15,name:'Ashramavasika Parva',title:'The Hermitage',icon:'🏔️',
+   summary:'Dhritarashtra, Gandhari, and Kunti retire to the forest as hermits. Their death in a forest fire. Vidura\'s liberation.',
+   events:['Dhritarashtra, Gandhari, and Kunti leave for forest','Vidura attains liberation (jivan-mukta)','Sanjaya guides the blind king in the forest','The Pandavas visit the hermitage','The three elders perish in a forest fire'],
+   characters:['Dhritarashtra','Gandhari','Kunti','Vidura','Sanjaya'],
+   lesson:'Even kings must eventually renounce. The final dharma of old age is vanaprastha — the forest retirement.'
+  },
+  {num:16,name:'Mausala Parva',title:'The Club Fight',icon:'⚡',
+   summary:'The self-destruction of the Yadava clan through fratricidal war, fulfilling Gandhari\'s curse. Krishna\'s passing from the world.',
+   events:['Yadavas fight each other with grass turned to clubs','Krishna\'s son Pradyumna and Balarama perish','Balarama meditates and leaves his body as a serpent','Krishna rests under a tree — struck by hunter Jara\'s arrow','Krishna departs from the mortal world'],
+   characters:['Krishna','Balarama','Jara (the hunter)','Arjuna','Daruka'],
+   lesson:'Even divine incarnations must follow the law of karma. Krishna accepts his departure without resistance — teaching us to embrace all of life\'s phases.'
+  },
+  {num:17,name:'Mahaprasthanika Parva',title:'The Great Journey',icon:'❄️',
+   summary:'The Pandavas and Draupadi renounce the throne and undertake their final journey to the Himalayas toward death.',
+   events:['Pandavas install Parikshit as king of Hastinapura','The great journey begins — Draupadi and brothers','One by one they fall on the mountain path','Yudhishthira and the dog walk on','Indra appears with his celestial chariot'],
+   characters:['Yudhishthira','Draupadi','Bhima','Arjuna','the dog (Dharma)'],
+   lesson:'The journey tests Yudhishthira\'s final dharmic resolve — the dog who walks with him reveals itself as Dharma (Yama) himself.'
+  },
+  {num:18,name:'Svargarohana Parva',title:'The Ascent to Heaven',icon:'🌟',
+   summary:'The final parva. Yudhishthira\'s journey through a false hell, the reunion with all the departed heroes, and the attainment of heaven.',
+   events:['Yudhishthira sees relatives in hell — refuses to leave them','Indra reveals it was a test (maya)','All heroes appear in their divine forms in Svarga','The Pandavas attain their heavenly abodes','Final message: the story of dharma is eternal'],
+   characters:['Yudhishthira','Indra','Dharma/Yama','Krishna','All Pandavas'],
+   lesson:'The Mahabharata ends not in triumph but in transcendence. Dharma always prevails — though the path winds through apparent failure.'
+  }
+];
+
+const GITA_CHAPTERS = [
+  {num:1,name:'Arjuna Vishada Yoga',title:'The Yoga of Arjuna\'s Grief',verses:47,
+   shloka:'दृष्ट्वेमं स्वजनं कृष्ण युयुत्सुं समुपस्थितम् | सीदन्ति मम गात्राणि मुखं च परिशुष्यति ||',
+   meaning:'Seeing my own kinsmen standing ready for battle, O Krishna, my limbs fail and my mouth is parched.',
+   essence:'Arjuna, the greatest warrior, collapses in grief on the battlefield, unable to fight against his own relatives, teachers, and friends.',
+   lesson:'This chapter teaches us to acknowledge our emotional crises honestly. Arjuna\'s grief is not weakness — it is the beginning of wisdom.',
+   application:'When you face a duty that causes you deep conflict, do not run away. Sit with the grief as Arjuna did — it is the first step toward clarity.'
+  },
+  {num:2,name:'Sankhya Yoga',title:'The Yoga of Knowledge',verses:72,
+   shloka:'नैनं छिन्दन्ति शस्त्राणि नैनं दहति पावकः | न चैनं क्लेदयन्त्यापो न शोषयति मारुतः ||',
+   meaning:'The soul cannot be cut by any weapon, burned by fire, wetted by water, or withered by wind.',
+   essence:'Krishna begins his teaching by explaining the eternal nature of the soul (Atman) and the impermanence of the body.',
+   lesson:'You are not your body, not your job, not your relationships. The real you — awareness itself — is eternal and indestructible.',
+   application:'When you fear failure or loss, remember: the witness in you that observes your life cannot be destroyed by any circumstances.'
+  },
+  {num:3,name:'Karma Yoga',title:'The Yoga of Action',verses:43,
+   shloka:'नियतं कुरु कर्म त्वं कर्म ज्यायो ह्यकर्मणः | शरीरयात्रापि च ते न प्रसिद्ध्येदकर्मणः ||',
+   meaning:'Do your prescribed duty, for action is better than inaction. Even your body\'s maintenance is not possible through inaction.',
+   essence:'Krishna teaches the path of selfless action — doing one\'s duty without attachment to results (Nishkama Karma).',
+   lesson:'Do your best work not for reward, not for recognition, but because right action is its own purpose.',
+   application:'Focus completely on the quality of your work today. Let go of anxiety about outcomes — the universe rewards sincere effort in its own time.'
+  },
+  {num:4,name:'Jnana Karma Sanyasa Yoga',title:'The Yoga of Wisdom & Action',verses:42,
+   shloka:'यदा यदा हि धर्मस्य ग्लानिर्भवति भारत | अभ्युत्थानमधर्मस्य तदात्मानं सृजाम्यहम् ||',
+   meaning:'Whenever dharma declines and adharma rises, O Bharata, I manifest myself.',
+   essence:'Krishna reveals the nature of divine incarnation (avatar), the link between knowledge and action, and the fire of wisdom that burns all karma.',
+   lesson:'The universe self-corrects. When darkness becomes too deep, light manifests. Trust in the recurring rhythm of dharma.',
+   application:'You too can be an instrument of dharma\'s revival in your sphere of life — through honest action guided by wisdom.'
+  },
+  {num:5,name:'Karma Sanyasa Yoga',title:'The Yoga of Renunciation',verses:29,
+   shloka:'संन्यासः कर्मयोगश्च निःश्रेयसकरावुभौ | तयोस्तु कर्मसंन्यासात्कर्मयोगो विशिष्यते ||',
+   meaning:'Both renunciation and the yoga of action lead to liberation, but of the two, the yoga of action is superior.',
+   essence:'True renunciation is inner — the renunciation of ego and attachment, not of action itself.',
+   lesson:'You need not become a monk to live a spiritual life. Renounce attachment to outcomes while fully engaging with life.',
+   application:'Practice inner detachment while outwardly doing everything fully. The saint who cooks, works, and loves — but remains inwardly free.'
+  },
+  {num:6,name:'Dhyana Yoga',title:'The Yoga of Meditation',verses:47,
+   shloka:'उद्धरेदात्मनात्मानं नात्मानमवसादयेत् | आत्मैव ह्यात्मनो बन्धुरात्मैव रिपुरात्मनः ||',
+   meaning:'Let a man raise himself by the self; let him not lower himself, for the self alone is the friend of the self, and the self alone is the enemy.',
+   essence:'Practical instructions for meditation, control of the mind, and the qualities of the true yogi.',
+   lesson:'You are your own best friend and your own worst enemy. The mind that disciplines itself becomes your greatest ally.',
+   application:'Establish a daily meditation practice — even 10 minutes. Gradually the restless mind becomes a still lake in which reality is clearly reflected.'
+  },
+  {num:7,name:'Jnana Vijnana Yoga',title:'The Yoga of Knowledge & Realization',verses:30,
+   shloka:'मनुष्याणां सहस्रेषु कश्चिद्यतति सिद्धये | यततामपि सिद्धानां कश्चिन्मां वेत्ति तत्त्वतः ||',
+   meaning:'Among thousands of people, one perhaps strives for perfection. And of those who strive, perhaps one truly knows Me.',
+   essence:'Krishna reveals his two natures — the lower (material world) and higher (conscious principle) — and why few truly understand divine reality.',
+   lesson:'The spiritual path requires sustained sincerity. Do not be discouraged by its difficulty — even the striving is an achievement.',
+   application:'Begin by seeing the divine in the beauty of nature, in human goodness, in moments of quiet joy. Recognition comes gradually, then suddenly.'
+  },
+  {num:8,name:'Akshara Brahma Yoga',title:'The Yoga of the Eternal Brahman',verses:28,
+   shloka:'अन्तकाले च मामेव स्मरन्मुक्त्वा कलेवरम् | यः प्रयाति स मद्भावं याति नास्त्यत्र संशयः ||',
+   meaning:'Whoever at the time of death remembers Me alone and leaves the body — he attains My state. Of this there is no doubt.',
+   essence:'The path after death, the nature of Brahman, cosmic cycles of creation and dissolution, and the power of last thoughts.',
+   lesson:'What we think about most — what we become attached to — shapes our consciousness at the moment of death and beyond.',
+   application:'Gradually align your deepest desires with what is truly eternal. The spiritual life is a practice of remembering what matters.'
+  },
+  {num:9,name:'Raja Vidya Raja Guhya Yoga',title:'The Royal Knowledge, Royal Secret',verses:34,
+   shloka:'अनन्याश्चिन्तयन्तो मां ये जनाः पर्युपासते | तेषां नित्याभियुक्तानां योगक्षेमं वहाम्यहम् ||',
+   meaning:'For those who worship Me with devotion, meditating on My transcendental form — I carry what they lack and preserve what they have.',
+   essence:'The most confidential knowledge: the omnipresence of the divine, the power of devotion (bhakti), and divine grace.',
+   lesson:'Sincere devotion — even of the simplest kind — receives divine support. You are never alone in your spiritual journey.',
+   application:'Offer your work, your meals, your challenges as an act of love to the divine principle. Gradually, life becomes a continuous prayer.'
+  },
+  {num:10,name:'Vibhuti Yoga',title:'The Yoga of Divine Glories',verses:42,
+   shloka:'अहमात्मा गुडाकेश सर्वभूताशयस्थितः | अहमादिश्च मध्यं च भूतानामन्त एव च ||',
+   meaning:'I am the Self, O Gudakesha, dwelling in the hearts of all beings. I am the beginning, the middle, and the end of all beings.',
+   essence:'Krishna lists his manifestations — the best in every category of existence — to reveal the divine\'s pervasive presence.',
+   lesson:'The divine is not distant. It is the excellence in everything — the brilliance of the sun, the vitality of life, the love between friends.',
+   application:'Train yourself to see the extraordinary in the ordinary. When you notice excellence, beauty, or love — you are glimpsing the divine.'
+  },
+  {num:11,name:'Vishwarupa Darshana Yoga',title:'The Vision of the Cosmic Form',verses:55,
+   shloka:'कालोऽस्मि लोकक्षयकृत्प्रवृद्धो लोकान्समाहर्तुमिह प्रवृत्तः |',
+   meaning:'I am Time, the mighty destroyer of worlds, and I have come here to destroy all people.',
+   essence:'Krishna grants Arjuna divine vision to see his cosmic form — simultaneously all gods, all of creation, and the devouring of all existence.',
+   lesson:'Reality is vaster than any individual mind can hold. The cosmic form teaches humility before the incomprehensible scale of existence.',
+   application:'In moments of anxiety about your small problems, remember: you exist within an unimaginably vast, intelligent, self-organizing universe.'
+  },
+  {num:12,name:'Bhakti Yoga',title:'The Yoga of Devotion',verses:20,
+   shloka:'मय्यावेश्य मनो ये मां नित्ययुक्ता उपासते | श्रद्धया परयोपेताः ते मे युक्ततमा मताः ||',
+   meaning:'Those who fix their minds on Me, constantly devoted, endowed with supreme faith — I consider the most perfect in yoga.',
+   essence:'The simplest and most direct path: pure devotion (bhakti). Krishna explains that love for the divine surpasses even the highest knowledge.',
+   lesson:'Love is the highest yoga. Not philosophical debate, not ritual — but sincere, humble love for the divine in whatever form it speaks to your heart.',
+   application:'Choose one quality — compassion, truth, beauty — and love it with your whole being. Through loving one aspect of the divine, all becomes accessible.'
+  },
+  {num:13,name:'Kshetra Kshetrajna Vibhaga Yoga',title:'The Field & the Knower',verses:34,
+   shloka:'क्षेत्रज्ञं चापि मां विद्धि सर्वक्षेत्रेषु भारत |',
+   meaning:'Know Me also as the Knower in all fields, O Bharata.',
+   essence:'The distinction between the body (field) and the soul (knower of the field), and the nature of true knowledge.',
+   lesson:'You are not the body-mind complex. You are the awareness that observes thoughts, sensations, and emotions — the still knower within the changing field.',
+   application:'Practice the witnessing stance: when emotions arise, pause and recognize that you are the one watching the emotion — not the emotion itself.'
+  },
+  {num:14,name:'Gunatraya Vibhaga Yoga',title:'The Three Modes of Nature',verses:27,
+   shloka:'सत्त्वं रजस्तम इति गुणाः प्रकृतिसम्भवाः |',
+   meaning:'Sattva, Rajas, and Tamas are the qualities born of material nature.',
+   essence:'All of material existence is composed of three qualities: Tamas (inertia), Rajas (passion), and Sattva (clarity/goodness).',
+   lesson:'Understand the three gunas in your own nature. Watch which is dominant in different circumstances — this self-knowledge is the beginning of inner freedom.',
+   application:'When lethargic (tamas), add energy. When frenzied (rajas), pause and breathe. Cultivate sattva through clarity, service, and mindfulness.'
+  },
+  {num:15,name:'Purushottama Yoga',title:'The Supreme Person',verses:20,
+   shloka:'उत्तमः पुरुषस्त्वन्यः परमात्मेत्युदाहृतः | यो लोकत्रयमाविश्य बिभर्त्यव्यय ईश्वरः ||',
+   meaning:'The Supreme Person is another — called the Paramatman — who pervades and sustains the three worlds.',
+   essence:'The analogy of the cosmic tree of existence and the nature of the Supreme Purusha beyond both the perishable and imperishable.',
+   lesson:'Beyond the changing world (perishable) and even beyond the unchanging principle (imperishable) is the supreme — whose nature is love itself.',
+   application:'In your search for meaning, go beyond seeking pleasure (perishable) and even beyond seeking peace (imperishable) — to the fullness of love.'
+  },
+  {num:16,name:'Daivasura Sampad Vibhaga Yoga',title:'Divine & Demonic Qualities',verses:24,
+   shloka:'अभयं सत्त्वसंशुद्धिर्ज्ञानयोगव्यवस्थितिः | दानं दमश्च यज्ञश्च स्वाध्यायस्तप आर्जवम् ||',
+   meaning:'Fearlessness, purity of heart, steadfastness in knowledge and yoga, charity, self-control, sacrifice, study, austerity, uprightness.',
+   essence:'The 26 divine qualities (fearlessness, honesty, non-violence, etc.) vs. the demonic qualities (pride, anger, greed).',
+   lesson:'Every human has both divine and demonic tendencies. Self-observation without judgment is the key to cultivating the divine and diminishing the demonic.',
+   application:'Each morning, choose one divine quality to embody for the day — fearlessness, compassion, or honesty — and notice how it transforms your interactions.'
+  },
+  {num:17,name:'Shraddhatraya Vibhaga Yoga',title:'The Threefold Faith',verses:28,
+   shloka:'त्रिविधा भवति श्रद्धा देहिनां सा स्वभावजा | सात्त्विकी राजसी चैव तामसी चेति तां शृणु ||',
+   meaning:'The faith of embodied beings is of three kinds, born of their own nature — sattvic, rajasic, and tamasic.',
+   essence:'How the three gunas shape one\'s faith, food, sacrifice, charity, and austerity — and the sacred power of Om Tat Sat.',
+   lesson:'Your food choices, your worship style, your charity — all reflect your inner nature. Gradually align them with sattva.',
+   application:'Begin observing your food, speech, and actions. Are they driven by clarity (sattva), desire (rajas), or inertia (tamas)? Small shifts compound.'
+  },
+  {num:18,name:'Moksha Sanyasa Yoga',title:'Liberation Through Renunciation',verses:78,
+   shloka:'सर्वधर्मान्परित्यज्य मामेकं शरणं व्रज | अहं त्वां सर्वपापेभ्यो मोक्षयिष्यामि मा शुचः ||',
+   meaning:'Abandon all varieties of dharma and simply surrender to Me alone. I shall deliver you from all sinful reactions. Do not fear.',
+   essence:'The culmination of all teaching: renounce ego-driven action, fix the mind on the divine, act from love rather than fear, and be free.',
+   lesson:'The ultimate teaching of the Gita: not a list of rules but a single surrender — to truth, to love, to the divine intelligence within and without.',
+   application:'At the end of each day, practice total surrender: "I did my best. The rest is not mine." Sleep in peace. Wake in trust.'
+  }
+];
+
+const HISTORY_DATA = {
+  ancient: [
+    {date:'c. 3300–1300 BCE', title:'Indus Valley Civilization', body:'One of the world\'s earliest urban civilizations flourished in the Indus and Ghaggar-Hakra river valleys. Cities like Mohenjo-daro and Harappa had advanced town planning, drainage systems, and trade networks reaching Mesopotamia. The script remains undeciphered.',
+     key:'Mohenjo-daro, Harappa, Dholavira — planned cities with brick houses, public baths, and sewage systems.'},
+    {date:'c. 1500–500 BCE', title:'Vedic Period', body:'The four Vedas — Rigveda, Samaveda, Yajurveda, Atharvaveda — were composed. This period saw the development of Sanskrit, Vedic philosophy, the caste system, and elaborate fire rituals (yajnas). The Upanishads emerged with deep philosophical inquiries.',
+     key:'Rigveda — oldest religious text. Upanishads — philosophy of Brahman and Atman. Aryan social structure.'},
+    {date:'c. 600–400 BCE', title:'Birth of Buddhism & Jainism', body:'Siddhartha Gautama (Buddha) and Vardhamana Mahavira both emerged during this period as reformers challenging Vedic ritualism. They preached ahimsa (non-violence), spiritual self-reliance, and liberation from the cycle of birth and death.',
+     key:'Buddha\'s Four Noble Truths and Eightfold Path. Mahavira\'s five vows. Magadha as centre of thought.'},
+    {date:'321–185 BCE', title:'Maurya Empire', body:'Founded by Chandragupta Maurya under the guidance of Chanakya (Kautilya), the Maurya Empire became the first pan-Indian empire. Ashoka the Great, after the bloody Kalinga war, converted to Buddhism and spread dharma across Asia through rock edicts.',
+     key:'Chanakya\'s Arthashastra — political philosophy. Ashoka\'s edicts — tolerance, ahimsa, welfare state.'},
+    {date:'320–550 CE', title:'Gupta Empire — Golden Age', body:'The Gupta period is called India\'s Golden Age. Aryabhata calculated the value of pi and the earth\'s rotation. Kalidasa wrote Abhijnanasakuntalam. Sushruta performed early surgeries. The decimal system and zero were developed.',
+     key:'Aryabhata, Kalidasa, Varahamihira. Universities at Nalanda and Takshashila. Temple architecture flourished.'}
+  ],
+  medieval: [
+    {date:'630–647 CE', title:'Harsha\'s Empire', body:'Emperor Harshavardhan of Kanauj unified northern India after the Gupta decline. The Chinese pilgrim Xuanzang (Hiuen Tsang) visited and left vivid accounts of India\'s prosperity, Buddhism, and culture.',
+     key:'Hiuen Tsang\'s Si-Yu-Ki — priceless record of 7th century India. Nalanda at its peak under Harsha\'s patronage.'},
+    {date:'700–1200 CE', title:'Rajput Period', body:'The Rajput clans dominated northern and central India. They built magnificent temples (Khajuraho, Somnath), composed heroic poetry, and developed chivalric codes of honour. Prithviraj Chauhan was the last major Rajput king.',
+     key:'Khajuraho temples. Chittorgarh fort. Prithviraj Chauhan vs Muhammad of Ghor — Second Battle of Tarain (1192).'},
+    {date:'1206–1526 CE', title:'Delhi Sultanate', body:'Five successive dynasties — Slave, Khilji, Tughlaq, Sayyid, and Lodi — ruled from Delhi. Alauddin Khilji repelled Mongol invasions and implemented market reforms. Ibn Battuta visited during Muhammad bin Tughlaq\'s reign.',
+     key:'Qutub Minar. Alauddin\'s market controls. Firuz Shah Tughlaq\'s public works. Ibn Battuta\'s Rihla.'},
+    {date:'1336–1646 CE', title:'Vijayanagara Empire', body:'The greatest South Indian empire, founded by Harihara and Bukka, was a bastion of Hindu culture against northern sultanates. Krishnadevaraya was its greatest king — a scholar, poet, and military genius. The city of Hampi was its magnificent capital.',
+     key:'Hampi — UNESCO world heritage. Krishnadevaraya\'s Amuktamalyada. The Battle of Talikota (1565) ended the empire.'},
+    {date:'1526–1857 CE', title:'Mughal Empire', body:'Founded by Babur after the First Battle of Panipat, the Mughal Empire reached its zenith under Akbar, Jahangir, Shah Jahan, and Aurangzeb. Akbar\'s Din-i-Ilahi, the Taj Mahal, Fatehpur Sikri, and the fusion of Persian-Indian culture define this era.',
+     key:'Akbar\'s Sulh-i-kul (peace with all). Taj Mahal. Fatehpur Sikri. Decline under Aurangzeb\'s orthodoxy.'}
+  ],
+  modern: [
+    {date:'1600–1757 CE', title:'European Arrival & East India Company', body:'The Portuguese, Dutch, French, and British established trading posts along India\'s coasts. The British East India Company, founded in 1600, gradually shifted from trade to conquest. The Battle of Plassey (1757) under Clive marked the start of British political power.',
+     key:'Battle of Plassey 1757 — Clive defeats Siraj ud-Daulah. Diwani rights over Bengal. Company rule begins.'},
+    {date:'1857 CE', title:'The First War of Independence', body:'What the British called the "Sepoy Mutiny" Indians call the First War of Independence. Beginning in Meerut over greased cartridges, it spread across northern India. Rani Lakshmibai of Jhansi, Nana Sahib, and Bahadur Shah Zafar led the uprising before it was brutally crushed.',
+     key:'Rani Lakshmibai, Mangal Pandey, Bahadur Shah Zafar. End of Company rule — Crown Rule begins. India under Queen Victoria.'},
+    {date:'1885–1920 CE', title:'Indian National Congress & Early Nationalism', body:'The Indian National Congress (INC) was founded in 1885. The Swadeshi Movement (1905) was triggered by the partition of Bengal. Bal Gangadhar Tilak declared: "Swaraj is my birthright." The revolutionary phase began with Aurobindo, Savarkar, and the Ghadar Party.',
+     key:'INC founded 1885. Partition of Bengal 1905. Tilak, Gokhale, Lajpat Rai. "Swaraj is my birthright" — Tilak.'},
+    {date:'1920–1942 CE', title:'Gandhi\'s Leadership & Non-Cooperation', body:'Mohandas Gandhi transformed the freedom movement with Satyagraha (truth-force). The Non-Cooperation Movement (1920), the Dandi March — Salt Satyagraha (1930), and the Quit India Movement (1942) mobilized millions. Subhas Chandra Bose formed the INA in parallel.',
+     key:'Non-Cooperation Movement 1920. Dandi March 1930. Quit India 1942. INA under Bose. "Jai Hind!"'},
+    {date:'15 August 1947', title:'Independence & Partition', body:'India gained independence on 15 August 1947 under Nehru\'s leadership. The partition into India and Pakistan resulted in one of history\'s largest migrations — 14 million people displaced, and massive communal violence. Ambedkar drafted the Constitution; it came into force on 26 January 1950.',
+     key:'Nehru\'s "Tryst with Destiny" speech. Partition and 14 million refugees. Ambedkar\'s Constitution. Republic Day 1950.'}
+  ]
+};
+
+const PHILOSOPHY_DATA = [
+  {icon:'🧘', name:'Nyaya', founder:'Gautama', summary:'The school of logic and epistemology. Establishes four valid sources of knowledge: perception, inference, comparison, and testimony.', concepts:['Pramana (valid knowledge)','Syllogistic inference','14 categories of reality','Debate as path to truth']},
+  {icon:'⚛️', name:'Vaisheshika', founder:'Kanada', summary:'The atomistic school. Proposes that the physical world is composed of atoms (paramanu) of earth, water, fire, and air.', concepts:['Paramanu (atoms)','9 substances (dravya)','Categories of existence','Universal and particular']},
+  {icon:'🔢', name:'Samkhya', founder:'Kapila', summary:'A dualistic school distinguishing between Purusha (pure consciousness) and Prakriti (matter). The 25 elements of creation.', concepts:['Purusha and Prakriti','Three gunas','25 tattvas','Evolution of matter from consciousness']},
+  {icon:'🌿', name:'Yoga', founder:'Patanjali', summary:'The practical school of mental discipline. Patanjali\'s Yoga Sutras outline the 8-limbed path to samadhi (liberation).', concepts:['Ashtanga — 8 limbs','Yama and Niyama','Pratyahara and Dharana','Samadhi (final liberation)']},
+  {icon:'📜', name:'Mimamsa', founder:'Jaimini', summary:'Focused on ritual and dharma, emphasizing the eternal authority of the Vedas and the importance of performing prescribed duties.', concepts:['Vedic authority','Dharma through ritual','Apurva (unseen result of action)','Shruti as ultimate pramana']},
+  {icon:'🌐', name:'Vedanta', founder:'Badarayana', summary:'The end of all Vedas. Three main schools: Advaita (non-dualism by Shankara), Vishishtadvaita (qualified non-dualism by Ramanuja), and Dvaita (dualism by Madhva).', concepts:['Brahman as ultimate reality','Atman = Brahman (Advaita)','Three schools of Vedanta','Moksha as liberation']}
+];
+
+const SAGES_DATA = [
+  {icon:'📚', name:'Vyasa', period:'Dvapara Yuga', title:'Compiler of the Vedas', desc:'Krishna Dvaipayana Vyasa compiled and classified the four Vedas, wrote the 18 Puranas, the Mahabharata, and the Brahma Sutras. Considered the greatest intellectual in human history.'},
+  {icon:'🏹', name:'Valmiki', period:'Treta Yuga', title:'Author of Ramayana', desc:'Former dacoit who transformed into the Adi Kavi (first poet) after Narada\'s teaching. His Ramayana of 24,000 verses in seven kandas is the first great poem in Sanskrit.'},
+  {icon:'🌟', name:'Adi Shankaracharya', period:'788–820 CE', title:'Advaita Vedanta', desc:'In just 32 years, Shankaracharya revived Hindu philosophy, defeated Buddhist scholars in debate, established four mathas at the four corners of India, and wrote commentaries on Upanishads, Gita, and Brahma Sutras.'},
+  {icon:'🌺', name:'Ramanujacharya', period:'1017–1137 CE', title:'Vishishtadvaita', desc:'Challenged Shankara\'s non-dualism with qualified non-dualism. Taught that Brahman, souls, and matter are distinct but united. Inspired the Bhakti movement in South India.'},
+  {icon:'💫', name:'Nagarjuna', period:'c. 150–250 CE', title:'Madhyamaka Philosophy', desc:'The founder of Madhyamaka school of Buddhist philosophy. His Mulamadhyamakakarika is one of the most rigorous works of philosophy ever written — analyzing emptiness (sunyata).'},
+  {icon:'🔬', name:'Aryabhata', period:'476–550 CE', title:'Mathematics & Astronomy', desc:'The first great mathematician-astronomer. Calculated the value of pi to 4 decimal places, proposed the earth rotates on its axis, calculated the length of the year as 365.358 days, and invented place-value notation.'},
+  {icon:'⚕️', name:'Sushruta', period:'c. 600 BCE', title:'Father of Surgery', desc:'Sushruta\'s Sushruta Samhita describes 300+ surgical procedures, 120+ surgical instruments, and 1,100 diseases. He performed rhinoplasty (nose reconstruction), cataract surgery, and described plastic surgery 2600 years ago.'},
+  {icon:'🧪', name:'Charaka', period:'c. 300 BCE', title:'Father of Ayurveda', desc:'Charaka\'s Charaka Samhita is the foundational text of Ayurvedic medicine. It describes the three doshas (Vata, Pitta, Kapha), hundreds of herbs, diagnostic methods, and ethical principles for physicians.'}
+];
+
+const RAMAYANA_DATA = [
+  {kanda:'Bala Kanda',icon:'👶',title:'The Boyhood',events:['Birth of Rama, Lakshmana, Bharata, Shatrughna','Education under Vishwamitra','Killing of Tataka and Subahu','Sita Swayamvara — breaking of Shiva\'s bow','Marriage of four brothers']},
+  {kanda:'Ayodhya Kanda',icon:'🏰',title:'Ayodhya',events:['Dasharatha announces Rama as king','Kaikeyi\'s two boons — Bharata as king, Rama exiled','Rama accepts exile willingly','Dasharatha dies of grief','Bharata refuses throne, keeps Rama\'s sandals']},
+  {kanda:'Aranya Kanda',icon:'🌳',title:'The Forest',events:['14 years exile in Dandakaranya forest','Encounter with Viradha, Agastya, Shurpanakha','Killing of Khara and Dushana','Surpanakha disfigured — Ravana\'s revenge','Abduction of Sita by Ravana, Jatayu fights']},
+  {kanda:'Kishkindha Kanda',icon:'🐒',title:'The Kingdom of Monkeys',events:['Rama meets Hanuman and Sugriva','Killing of Vali — coronation of Sugriva','Search for Sita across all directions','Sampati reveals Sita\'s location in Lanka','Hanuman chosen to cross the ocean']},
+  {kanda:'Sundara Kanda',icon:'🌊',title:'The Beautiful Chapter',events:['Hanuman leaps the ocean to Lanka','Hanuman meets Sita in Ashoka Vatika','Sita\'s test — Chudamani given to Hanuman','Hanuman destroys Lanka and burns the city','Return to Rama — the ring as proof']},
+  {kanda:'Yuddha Kanda',icon:'⚔️',title:'The War',events:['Building of the Rama Setu (bridge to Lanka)','Great war with demons of Lanka','Deaths of Indrajit, Kumbhakarna, Ravana','Agni Pariksha — Sita\'s trial by fire','Return to Ayodhya — Rama Rajya begins']},
+  {kanda:'Uttara Kanda',icon:'👑',title:'The Later Story',events:['Sita\'s exile due to a washerma\'s words','Valmiki shelters Sita and her twin sons','Lava and Kusha recite the Ramayana before Rama','Sita\'s final entry into the earth (Bhumi Devi)','Rama\'s final days and ascent']}
+];
+
+const QUIZ_DATA = {
+  puranas: [
+    {q:'Which Purana is the largest among all 18 Puranas?',opts:['Vishnu Purana','Skanda Purana','Bhagavata Purana','Padma Purana'],ans:1,exp:'The Skanda Purana is the largest with ~81,000 verses, dedicated to Kartikeya (Skanda).'},
+    {q:'The Devi Mahatmya describing Durga\'s battles is found in which Purana?',opts:['Shiva Purana','Devi Bhagavata','Markandeya Purana','Linga Purana'],ans:2,exp:'The Devi Mahatmya (Durga Saptashati) is part of the Markandeya Purana.'},
+    {q:'Which Purana is traditionally read during funeral rites?',opts:['Agni Purana','Garuda Purana','Bhavishya Purana','Kurma Purana'],ans:1,exp:'The Garuda Purana describes the journey of the soul after death and is read at funeral rites.'},
+    {q:'The Lalita Sahasranama is found in which Purana?',opts:['Devi Bhagavata','Brahmanda Purana','Shiva Purana','Brahma Purana'],ans:1,exp:'The Lalita Sahasranama is in the Brahmanda Purana in the Lalitopakhyana section.'},
+    {q:'Which Purana contains the story of Varaha rescuing the Earth?',opts:['Matsya Purana','Vamana Purana','Varaha Purana','Vishnu Purana'],ans:2,exp:'The Varaha Purana centers on Vishnu\'s boar avatar rescuing Prithvi from demon Hiranyaksha.'},
+    {q:'The story of baby Krishna lifting Govardhana mountain is found in which Purana?',opts:['Vishnu Purana','Bhagavata Purana','Brahma Purana','Narada Purana'],ans:1,exp:'The Bhagavata Purana (Book 10) contains the full story of Krishna\'s life including the Govardhana episode.'},
+    {q:'Which Purana describes Vishnu\'s Vamana avatar defeating King Bali?',opts:['Vamana Purana','Varaha Purana','Vishnu Purana','Kurma Purana'],ans:0,exp:'The Vamana Purana is dedicated to the Vamana (dwarf) avatar who subdues King Bali with three cosmic strides.'},
+    {q:'Who composed and classified the 18 Puranas?',opts:['Valmiki','Narada','Vyasa','Shuka'],ans:2,exp:'Sage Vyasa (Krishna Dvaipayana) is credited with composing and classifying all 18 Mahapuranas.'},
+    {q:'Which Purana contains the Adhyatma Ramayana?',opts:['Padma Purana','Brahmanda Purana','Bhagavata Purana','Brahma Purana'],ans:1,exp:'The Brahmanda Purana contains the Adhyatma Ramayana — a spiritually oriented retelling of Rama\'s story.'},
+    {q:'The Bhagavata Purana has how many books (skandhas)?',opts:['8','10','12','14'],ans:2,exp:'The Bhagavata Purana has 12 skandhas (books). The 10th skandha is most famous as it describes Krishna\'s life.'}
+  ],
+  gita: [
+    {q:'How many chapters does the Bhagavad Gita have?',opts:['14','16','18','21'],ans:2,exp:'The Bhagavad Gita has exactly 18 chapters, mirroring the 18 days of the Kurukshetra war.'},
+    {q:'"Yada yada hi dharmasya..." (whenever dharma declines, I manifest) appears in which chapter?',opts:['Chapter 2','Chapter 4','Chapter 7','Chapter 9'],ans:1,exp:'This famous verse about divine incarnation appears in Chapter 4 (Jnana Karma Sanyasa Yoga).'},
+    {q:'Which chapter of the Gita describes the Cosmic Form (Vishwarupa)?',opts:['Chapter 9','Chapter 10','Chapter 11','Chapter 12'],ans:2,exp:'Chapter 11 (Vishwarupa Darshana Yoga) shows Krishna\'s cosmic form to Arjuna.'},
+    {q:'The final verse "Sarva dharman parityajya..." (surrender to Me alone) is in which chapter?',opts:['Chapter 16','Chapter 17','Chapter 18','Chapter 15'],ans:2,exp:'This verse of total surrender is the climax of Chapter 18 (Moksha Sanyasa Yoga).'},
+    {q:'Which chapter explains Sattva, Rajas, and Tamas — the three Gunas?',opts:['Chapter 13','Chapter 14','Chapter 15','Chapter 16'],ans:1,exp:'Chapter 14 (Gunatraya Vibhaga Yoga) explains the three qualities of material nature.'},
+    {q:'The Bhagavad Gita is part of which Parva of the Mahabharata?',opts:['Adi Parva','Vana Parva','Bhishma Parva','Drona Parva'],ans:2,exp:'The Bhagavad Gita occurs in the Bhishma Parva, just before the battle begins on the first day.'},
+    {q:'In Chapter 2, Krishna says the soul cannot be cut by weapons. What is the soul called?',opts:['Brahman','Atman','Prakriti','Purusha'],ans:1,exp:'The Atman (individual soul) is described as eternal and indestructible in Chapter 2 (Sankhya Yoga).'},
+    {q:'Which chapter teaches "do your duty without attachment to results" (Karma Yoga)?',opts:['Chapter 2','Chapter 3','Chapter 5','Chapter 6'],ans:1,exp:'Chapter 3 (Karma Yoga) teaches Nishkama Karma — selfless action without attachment to outcomes.'},
+    {q:'How many total verses (shlokas) are in the Bhagavad Gita?',opts:['500','620','700','800'],ans:2,exp:'The Bhagavad Gita contains 700 verses (shlokas) spread across 18 chapters.'},
+    {q:'Chapter 12 of the Gita is dedicated to which path of spirituality?',opts:['Jnana (Knowledge)','Karma (Action)','Bhakti (Devotion)','Raja (Meditation)'],ans:2,exp:'Chapter 12 is called Bhakti Yoga — the Yoga of Devotion, considered by Krishna as the most direct path.'}
+  ],
+  mahabharata: [
+    {q:'How many Parvas (books) does the Mahabharata have?',opts:['12','16','18','24'],ans:2,exp:'The Mahabharata has 18 Parvas (books), from Adi Parva to Svargarohana Parva.'},
+    {q:'Who authored the Mahabharata?',opts:['Valmiki','Vyasa','Narada','Shuka'],ans:1,exp:'Sage Vyasa (Krishna Dvaipayana) composed the Mahabharata. Ganesha served as the scribe.'},
+    {q:'In which Parva does the Bhagavad Gita appear?',opts:['Adi Parva','Bhishma Parva','Drona Parva','Udyoga Parva'],ans:1,exp:'The Bhagavad Gita appears in the Bhishma Parva, at the start of the Kurukshetra battle.'},
+    {q:'Abhimanyu was killed while trapped in which military formation?',opts:['Garuda Vyuha','Makara Vyuha','Chakravyuha','Sarvatobhadra'],ans:2,exp:'Abhimanyu knew how to enter the Chakravyuha (circular formation) but not how to exit — he was killed inside it.'},
+    {q:'Which Parva contains the longest philosophical discourses by Bhishma on dharma?',opts:['Anushasana Parva','Shanti Parva','Vana Parva','Sabha Parva'],ans:1,exp:'The Shanti Parva is the longest philosophical section where Bhishma teaches Yudhishthira about rajadharma and moksha.'},
+    {q:'The dice game and Draupadi\'s humiliation occur in which Parva?',opts:['Adi Parva','Sabha Parva','Vana Parva','Udyoga Parva'],ans:1,exp:'The dice game (dyuta) where Yudhishthira loses everything and Draupadi is humiliated occurs in the Sabha Parva.'},
+    {q:'How many days did the Kurukshetra war last?',opts:['14','16','18','21'],ans:2,exp:'The Kurukshetra war lasted exactly 18 days — each day\'s events are detailed in the war parvas.'},
+    {q:'Who was the commander of the Kaurava army for the first 10 days?',opts:['Drona','Karna','Bhishma','Shalya'],ans:2,exp:'Bhishma commanded the Kaurava army for the first 10 days until he was felled by Arjuna\'s arrows.'},
+    {q:'Gandhari cursed Krishna at the end of the war — what did her curse bring about?',opts:['Krishna\'s blindness','Destruction of the Yadava clan','Pandava exile','Kali Yuga'],ans:1,exp:'Gandhari cursed Krishna that the Yadava clan would destroy itself. This was fulfilled in the Mausala Parva.'},
+    {q:'The Vishnu Sahasranama (1000 names of Vishnu) is found in which Parva?',opts:['Shanti Parva','Anushasana Parva','Bhishma Parva','Ashramavasika Parva'],ans:1,exp:'The Vishnu Sahasranama was recited by Bhishma to Yudhishthira in the Anushasana Parva, one of the Mahabharata\'s greatest gifts.'}
+  ],
+  upanishads: [
+    {q:'Which Upanishad contains the Mahavakya "Tat Tvam Asi" (That Thou Art)?',opts:['Brihadaranyaka','Chandogya','Mandukya','Aitareya'],ans:1,exp:'The Chandogya Upanishad (Samaveda) contains "Tat Tvam Asi" — spoken by Uddalaka Aruni to his son Shvetaketu.'},
+    {q:'The shortest Upanishad with only 12 verses is?',opts:['Isha Upanishad','Kena Upanishad','Mandukya Upanishad','Prashna Upanishad'],ans:2,exp:'The Mandukya Upanishad has only 12 verses yet is considered sufficient for liberation. It analyzes the four states of consciousness.'},
+    {q:'India\'s national motto "Satyameva Jayate" comes from which Upanishad?',opts:['Chandogya','Mundaka','Katha','Isha'],ans:1,exp:'"Satyameva Jayate" — Truth alone triumphs — comes from the Mundaka Upanishad (Atharvaveda).'},
+    {q:'The Katha Upanishad features a dialogue between young Nachiketa and whom?',opts:['Brahma','Indra','Yama (Death)','Vishnu'],ans:2,exp:'Nachiketa enters the house of Yama (Death) and demands the secret of what happens after death — Yama teaches him the immortal Self.'},
+    {q:'The Mahavakya "Aham Brahmasmi" (I am Brahman) is from which Upanishad?',opts:['Brihadaranyaka','Chandogya','Taittiriya','Mandukya'],ans:0,exp:'"Aham Brahmasmi" is the Mahavakya of the Brihadaranyaka Upanishad, spoken by the sage Yajnavalkya.'},
+    {q:'How many principal Upanishads are there?',opts:['8','10','12','18'],ans:2,exp:'There are 12 principal Upanishads. The total count of all Upanishads is 108.'},
+    {q:'The Panchakosha (five sheaths) model is described in which Upanishad?',opts:['Isha','Kena','Taittiriya','Prashna'],ans:2,exp:'The Taittiriya Upanishad describes the five sheaths: Annamaya, Pranamaya, Manomaya, Vijnanamaya, and Anandamaya.'},
+    {q:'Which Upanishad uses the chariot metaphor — body as chariot, soul as passenger?',opts:['Kena','Katha','Mundaka','Isha'],ans:1,exp:'The Katha Upanishad uses the chariot metaphor: the body is the chariot, the Self is the passenger, and the intellect is the charioteer.'},
+    {q:'Yajnavalkya taught his wife Maitreyi about the Self in which Upanishad?',opts:['Chandogya','Taittiriya','Brihadaranyaka','Kaushitaki'],ans:2,exp:'The Brihadaranyaka Upanishad contains the beautiful dialogue between Yajnavalkya and Maitreyi on immortality and the Self.'},
+    {q:'Which Upanishad belongs to the Rigveda and has the Mahavakya "Prajnanam Brahma"?',opts:['Chandogya','Aitareya','Kena','Kaushitaki'],ans:1,exp:'The Aitareya Upanishad (Rigveda) contains "Prajnanam Brahma" — Consciousness is Brahman — one of the four great Mahavakyas.'}
+  ],
+  history: [
+    {q:'Who founded the Maurya Empire?',opts:['Ashoka','Chandragupta Maurya','Bindusara','Chanakya'],ans:1,exp:'Chandragupta Maurya founded the empire c. 321 BCE with the strategic guidance of Chanakya (Kautilya).'},
+    {q:'The Battle of Plassey (1757) was fought between whom?',opts:['Marathas and British','Siraj ud-Daulah and Robert Clive','Hyder Ali and British','Tipu Sultan and Cornwallis'],ans:1,exp:'Siraj ud-Daulah (Nawab of Bengal) lost to Robert Clive\'s British East India Company — marking the start of British rule.'},
+    {q:'Which Indian mathematician first gave a value for pi accurate to 4 decimal places?',opts:['Brahmagupta','Bhaskara','Aryabhata','Baudhayana'],ans:2,exp:'Aryabhata (476 CE) calculated pi as 3.1416 in his Aryabhatiya — accurate to 4 decimal places.'},
+    {q:'The Quit India Movement was launched in which year?',opts:['1920','1930','1942','1947'],ans:2,exp:'Gandhi launched the Quit India Movement on 8 August 1942 in Bombay with the slogan "Do or Die."'},
+    {q:'Hampi was the capital of which empire?',opts:['Chola Empire','Maratha Empire','Vijayanagara Empire','Kadamba Dynasty'],ans:2,exp:'Hampi was the glorious capital of the Vijayanagara Empire — now a UNESCO World Heritage Site in Karnataka.'},
+    {q:'The Arthashastra — a treatise on statecraft — was written by whom?',opts:['Aryabhata','Chanakya','Patanjali','Kalidasa'],ans:1,exp:'Chanakya (Kautilya), the advisor of Chandragupta Maurya, wrote the Arthashastra — a masterpiece of political philosophy.'},
+    {q:'India\'s first War of Independence was fought in which year?',opts:['1837','1847','1857','1867'],ans:2,exp:'The First War of Independence (called the "Sepoy Mutiny" by the British) began on 10 May 1857 in Meerut.'},
+    {q:'The Indus Valley Civilization flourished approximately when?',opts:['5000–3000 BCE','3300–1300 BCE','2000–500 BCE','1000–500 BCE'],ans:1,exp:'The Indus Valley Civilization (Harappan Civilization) flourished from c. 3300 to 1300 BCE.'},
+    {q:'Akbar\'s policy of religious tolerance was called?',opts:['Sulh-i-kul','Deen-i-Ilahi','Ibadat Khana','Mansabdari'],ans:0,exp:'Sulh-i-kul (peace with all) was Akbar\'s policy of universal religious tolerance — the philosophical foundation of his rule.'},
+    {q:'Who drafted the Constitution of India?',opts:['Jawaharlal Nehru','Sardar Patel','B.R. Ambedkar','Rajendra Prasad'],ans:2,exp:'Dr. B.R. Ambedkar chaired the drafting committee of the Indian Constitution. It came into effect on 26 January 1950.'}
+  ]
+};
+
+// ==================== STATE ====================
+let bookmarks = JSON.parse(localStorage.getItem('bhk_bookmarks') || '[]');
+let score = parseInt(localStorage.getItem('bhk_score') || '0');
+let currentEra = 'ancient';
+let activeParva = 0;
+let activeGitaChapter = 0;
+let quizState = { questions:[], current:0, score:0, category:'' };
+let leaderboard = JSON.parse(localStorage.getItem('bhk_lb') || JSON.stringify([
+  {name:'Arjuna',pts:4200,avatar:'🏹'},{name:'Yudhisthira',pts:3800,avatar:'👑'},
+  {name:'Draupadi',pts:3200,avatar:'🌺'},{name:'Bhima',pts:2900,avatar:'💪'},
+  {name:'Krishna',pts:9999,avatar:'🔱'},{name:'Nakula',pts:2100,avatar:'⚔️'},
+  {name:'Vidura',pts:3500,avatar:'📚'}
+]));
+
+document.getElementById('totalScore').textContent = score;
+updateBmCount();
+
+// ==================== RENDER FUNCTIONS ====================
+
+function perplexityLink(query) {
+  return `https://www.perplexity.ai/search?q=${encodeURIComponent(query + ' detailed explanation')}`;
+}
+function wikiLink(query) {
+  return `https://en.wikipedia.org/wiki/${encodeURIComponent(query.replace(/ /g,'_'))}`;
+}
+
+function isBookmarked(id) { return bookmarks.includes(id); }
+function toggleBookmark(id, label, event) {
+  if(event) event.stopPropagation();
+  if(bookmarks.includes(id)) { bookmarks = bookmarks.filter(b=>b!==id); }
+  else { bookmarks.push(id); }
+  localStorage.setItem('bhk_bookmarks', JSON.stringify(bookmarks));
+  updateBmCount();
+  document.querySelectorAll(`.bm-${id}`).forEach(el=>{ el.textContent = isBookmarked(id)?'🔖':'🏷️'; el.classList.toggle('active', isBookmarked(id)); });
+}
+function updateBmCount() {
+  const el = document.getElementById('bmCount');
+  el.textContent = bookmarks.length;
+  el.classList.toggle('show', bookmarks.length > 0);
+}
+
+function renderPuranas() {
+  const grid = document.getElementById('puranas-grid');
+  grid.innerHTML = PURANAS.map(p => `
+    <div class="card" onclick="openPurana('${p.id}')">
+      <span class="card-num">${PURANAS.indexOf(p)+1} of 18</span>
+      <span class="card-icon">${p.icon}</span>
+      <h3>${p.name}</h3>
+      <p>${p.summary.substring(0,100)}...</p>
+      <div class="card-tags">
+        <span class="tag ${p.tag}">${p.deity}</span>
+        <span class="tag">${p.verses} verses</span>
+        <span class="tag tag-teal">Animated</span>
+      </div>
+      <div class="card-footer">
+        <button class="btn-sm btn-animate" onclick="event.stopPropagation();openPurana('${p.id}',true)">▶ Story</button>
+        <button class="btn-sm btn-research" onclick="event.stopPropagation();window.open('${perplexityLink(p.name)}','_blank')">🔍 Research</button>
+        <button class="bookmark-btn bm-${p.id} ${isBookmarked(p.id)?'active':''}" onclick="toggleBookmark('${p.id}','${p.name}',event)">${isBookmarked(p.id)?'🔖':'🏷️'}</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openPurana(id, startAnimation=false) {
+  const p = PURANAS.find(x=>x.id===id);
+  if(!p) return;
+  let sceneIdx = 0;
+  const totalScenes = p.scenes.length;
+  
+  function renderScene(idx) {
+    const s = p.scenes[idx];
+    return `
+      <div class="anim-scene">
+        <h4>📽️ Animated Story Scene ${idx+1} of ${totalScenes}</h4>
+        <div class="scene-frame" style="background: linear-gradient(180deg, ${s.bg} 0%, #1B3A2D 100%);">
+          <div class="scene-chars">
+            ${s.chars.map(c=>`<div class="char-figure"><span class="char-avatar">${c.split(' ')[0]}</span><div class="char-name">${c.split(' ').slice(1).join(' ')}</div></div>`).join('')}
+          </div>
+          <div class="scene-text">${s.text}</div>
+        </div>
+        <div class="scene-nav">
+          <button onclick="changeScene(-1,'${id}')" ${idx===0?'disabled':''}>← Prev</button>
+          <span class="scene-counter">Scene ${idx+1} / ${totalScenes}</span>
+          <button onclick="changeScene(1,'${id}')" ${idx===totalScenes-1?'disabled':''}>Next →</button>
+        </div>
+      </div>`;
+  }
+
+  window._currentScene = 0;
+  window._currentPurana = id;
+
+  const content = `
+    <span class="detail-icon">${p.icon}</span>
+    <h2>${p.name}</h2>
+    <div class="detail-subtitle">Deity: ${p.deity} · ${p.verses} verses · ${p.category}</div>
+    <div class="detail-body">
+      <p>${p.summary}</p>
+      <h4>Key Stories</h4>
+      <ul>${p.stories.map(s=>`<li>${s}</li>`).join('')}</ul>
+      <div id="anim-container">${renderScene(0)}</div>
+    </div>
+    <div class="detail-links">
+      <a href="${perplexityLink(p.name)}" target="_blank"><button class="btn-primary">🔍 Research on Perplexity</button></a>
+      <a href="${wikiLink(p.name)}" target="_blank"><button class="btn-outline">Wikipedia</button></a>
+      <button class="btn-outline" onclick="toggleBookmark('${p.id}','${p.name}')">🔖 Bookmark</button>
+    </div>`;
+  
+  document.getElementById('detailContent').innerHTML = content;
+  document.getElementById('detailOverlay').classList.add('open');
+}
+
+window.changeScene = function(dir, purana_id) {
+  const p = PURANAS.find(x=>x.id===purana_id);
+  window._currentScene = Math.max(0, Math.min(p.scenes.length-1, window._currentScene + dir));
+  const s = p.scenes[window._currentScene];
+  const idx = window._currentScene;
+  const totalScenes = p.scenes.length;
+  document.getElementById('anim-container').innerHTML = `
+    <div class="anim-scene">
+      <h4>📽️ Animated Story Scene ${idx+1} of ${totalScenes}</h4>
+      <div class="scene-frame" style="background: linear-gradient(180deg, ${s.bg} 0%, #1B3A2D 100%);">
+        <div class="scene-chars">
+          ${s.chars.map(c=>`<div class="char-figure"><span class="char-avatar">${c.split(' ')[0]}</span><div class="char-name">${c.split(' ').slice(1).join(' ')}</div></div>`).join('')}
+        </div>
+        <div class="scene-text">${s.text}</div>
+      </div>
+      <div class="scene-nav">
+        <button onclick="changeScene(-1,'${purana_id}')" ${idx===0?'disabled':''}>← Prev</button>
+        <span class="scene-counter">Scene ${idx+1} / ${totalScenes}</span>
+        <button onclick="changeScene(1,'${purana_id}')" ${idx===totalScenes-1?'disabled':''}>Next →</button>
+      </div>
+    </div>`;
+}
+
+function renderParvaNav() {
+  const nav = document.getElementById('parva-nav');
+  nav.innerHTML = PARVAS.map(p=>`
+    <div class="ch-btn ${activeParva===p.num-1?'active':''}" onclick="showParva(${p.num-1})">
+      <span class="ch-num">${p.icon}</span>
+      <div class="ch-name">${p.name.split(' ')[0]}</div>
+    </div>
+  `).join('');
+}
+
+function showParva(idx) {
+  activeParva = idx;
+  const p = PARVAS[idx];
+  renderParvaNav();
+  document.getElementById('parva-content').innerHTML = `
+    <div class="card" style="border-color:var(--primary)">
+      <h3>${p.icon} Parva ${p.num}: ${p.name}</h3>
+      <div class="detail-subtitle" style="color:var(--primary);margin:.5rem 0">${p.title}</div>
+      <div class="detail-body">
+        <p>${p.summary}</p>
+        <h4>Key Events</h4>
+        <ul>${p.events.map(e=>`<li>${e}</li>`).join('')}</ul>
+        <h4>Key Characters</h4>
+        <p>${p.characters.join(' · ')}</p>
+        <h4>Dharmic Lesson</h4>
+        <p style="font-style:italic;color:var(--gold)">"${p.lesson}"</p>
+      </div>
+      <div class="detail-links" style="margin-top:1rem;display:flex;gap:.75rem;flex-wrap:wrap">
+        <a href="${perplexityLink(p.name + ' Mahabharata')}" target="_blank"><button class="btn-primary">🔍 Research</button></a>
+        <a href="${wikiLink(p.name)}" target="_blank"><button class="btn-outline">Wikipedia</button></a>
+        <button class="btn-outline" onclick="toggleBookmark('parva-${p.num}','${p.name}')">🔖 Bookmark</button>
+      </div>
+    </div>`;
+}
+
+function renderGitaNav() {
+  const nav = document.getElementById('gita-nav');
+  nav.innerHTML = GITA_CHAPTERS.map(c=>`
+    <div class="ch-btn ${activeGitaChapter===c.num-1?'active':''}" onclick="showGitaChapter(${c.num-1})">
+      <span class="ch-num">${c.num}</span>
+      <div class="ch-name">${c.name.split(' ')[0]}</div>
+    </div>
+  `).join('');
+}
+
+function showGitaChapter(idx) {
+  activeGitaChapter = idx;
+  const c = GITA_CHAPTERS[idx];
+  renderGitaNav();
+  document.getElementById('gita-content').innerHTML = `
+    <div class="card" style="border-color:var(--teal)">
+      <h3>Chapter ${c.num}: ${c.name}</h3>
+      <div class="detail-subtitle" style="color:var(--teal);margin:.5rem 0">${c.title} · ${c.verses} verses</div>
+      <div class="verse-box">
+        <div class="verse-sanskrit">${c.shloka}</div>
+        <div class="verse-translation">${c.meaning}</div>
+      </div>
+      <div class="detail-body">
+        <h4>What this chapter teaches</h4>
+        <p>${c.essence}</p>
+        <h4>Core lesson</h4>
+        <p style="color:var(--gold);font-style:italic">"${c.lesson}"</p>
+        <h4>How to apply this today</h4>
+        <p>${c.application}</p>
+      </div>
+      <div class="detail-links" style="margin-top:1rem;display:flex;gap:.75rem;flex-wrap:wrap">
+        <a href="${perplexityLink('Bhagavad Gita Chapter ' + c.num + ' ' + c.name)}" target="_blank"><button class="btn-primary">🔍 Research</button></a>
+        <a href="${wikiLink('Bhagavad Gita chapter '+c.num)}" target="_blank"><button class="btn-outline">Wikipedia</button></a>
+        <button class="btn-outline" onclick="toggleBookmark('gita-${c.num}','Chapter ${c.num}')">🔖 Bookmark</button>
+      </div>
+    </div>`;
+}
+
+function renderRamayana() {
+  const grid = document.getElementById('ramayana-grid');
+  grid.innerHTML = RAMAYANA_DATA.map(k=>`
+    <div class="card" onclick="openRamayana('${k.kanda}')">
+      <span class="card-icon">${k.icon}</span>
+      <h3>${k.kanda}</h3>
+      <p>${k.title}</p>
+      <div class="card-tags"><span class="tag tag-gold">7 Kandas</span></div>
+      <div class="card-footer">
+        <button class="btn-sm btn-research" onclick="event.stopPropagation();window.open('${perplexityLink(k.kanda + ' Ramayana')}','_blank')">🔍 Research</button>
+        <button class="bookmark-btn" onclick="toggleBookmark('${k.kanda}','${k.kanda}',event)">🏷️</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openRamayana(kandaName) {
+  const k = RAMAYANA_DATA.find(x=>x.kanda===kandaName);
+  const content = `
+    <span class="detail-icon">${k.icon}</span>
+    <h2>${k.kanda}</h2>
+    <div class="detail-subtitle" style="color:var(--primary)">${k.title}</div>
+    <div class="detail-body">
+      <h4>Key Events</h4>
+      <ul>${k.events.map(e=>`<li>${e}</li>`).join('')}</ul>
+    </div>
+    <div class="detail-links" style="margin-top:1rem">
+      <a href="${perplexityLink(k.kanda + ' Ramayana detailed')}" target="_blank"><button class="btn-primary">🔍 Research</button></a>
+      <a href="${wikiLink(k.kanda)}" target="_blank"><button class="btn-outline">Wikipedia</button></a>
+    </div>`;
+  document.getElementById('detailContent').innerHTML = content;
+  document.getElementById('detailOverlay').classList.add('open');
+}
+
+function showEra(era, btn) {
+  currentEra = era;
+  document.querySelectorAll('#history-era-nav button').forEach(b=>{ b.style.borderColor=''; b.style.color=''; });
+  if(btn) { btn.style.borderColor='var(--primary)'; btn.style.color='var(--primary)'; }
+  const data = HISTORY_DATA[era];
+  document.getElementById('history-content').innerHTML = `
+    <div class="timeline">
+      ${data.map(item=>`
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-date">${item.date}</div>
+          <div class="tl-title">${item.title}</div>
+          <div class="tl-body">${item.body}</div>
+          <div style="margin-top:.5rem;padding:.5rem .75rem;background:var(--bg3);border-radius:var(--radius-sm);font-size:.8rem;color:var(--gold)">🔑 ${item.key}</div>
+          <div style="display:flex;gap:.5rem;margin-top:.75rem;flex-wrap:wrap">
+            <a href="${perplexityLink(item.title + ' India history')}" target="_blank" style="text-decoration:none"><button class="btn-sm btn-research">🔍 Research</button></a>
+            <a href="${wikiLink(item.title)}" target="_blank" style="text-decoration:none"><button class="btn-sm">Wikipedia</button></a>
+          </div>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+function renderPhilosophy() {
+  const grid = document.getElementById('philosophy-grid');
+  grid.innerHTML = PHILOSOPHY_DATA.map(p=>`
+    <div class="card" onclick="openPhilosophy('${p.name}')">
+      <span class="card-icon">${p.icon}</span>
+      <h3>${p.name} Darshana</h3>
+      <p>Founder: ${p.founder}</p>
+      <p style="margin-top:.5rem">${p.summary}</p>
+      <div class="card-tags">${p.concepts.slice(0,2).map(c=>`<span class="tag">${c}</span>`).join('')}</div>
+      <div class="card-footer">
+        <button class="btn-sm btn-research" onclick="event.stopPropagation();window.open('${perplexityLink(p.name + ' Darshana Indian philosophy')}','_blank')">🔍 Research</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openPhilosophy(name) {
+  const p = PHILOSOPHY_DATA.find(x=>x.name===name);
+  const content = `
+    <span class="detail-icon">${p.icon}</span>
+    <h2>${p.name} Darshana</h2>
+    <div class="detail-subtitle" style="color:var(--primary)">Founder: ${p.founder}</div>
+    <div class="detail-body">
+      <p>${p.summary}</p>
+      <h4>Core Concepts</h4>
+      <ul>${p.concepts.map(c=>`<li>${c}</li>`).join('')}</ul>
+    </div>
+    <div class="detail-links" style="margin-top:1rem">
+      <a href="${perplexityLink(p.name + ' philosophy India')}" target="_blank"><button class="btn-primary">🔍 Research</button></a>
+    </div>`;
+  document.getElementById('detailContent').innerHTML = content;
+  document.getElementById('detailOverlay').classList.add('open');
+}
+
+function renderSages() {
+  const grid = document.getElementById('sages-grid');
+  grid.innerHTML = SAGES_DATA.map(s=>`
+    <div class="card" onclick="openSage('${s.name}')">
+      <span class="card-icon">${s.icon}</span>
+      <h3>${s.name}</h3>
+      <div style="font-size:.8rem;color:var(--primary);margin-bottom:.5rem">${s.title} · ${s.period}</div>
+      <p>${s.desc.substring(0,100)}...</p>
+      <div class="card-footer">
+        <button class="btn-sm btn-research" onclick="event.stopPropagation();window.open('${perplexityLink(s.name + ' sage India')}','_blank')">🔍 Research</button>
+        <button class="bookmark-btn" onclick="toggleBookmark('sage-${s.name}','${s.name}',event)">🏷️</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openSage(name) {
+  const s = SAGES_DATA.find(x=>x.name===name);
+  const content = `
+    <span class="detail-icon">${s.icon}</span>
+    <h2>${s.name}</h2>
+    <div class="detail-subtitle" style="color:var(--primary)">${s.title} · ${s.period}</div>
+    <div class="detail-body"><p>${s.desc}</p></div>
+    <div class="detail-links" style="margin-top:1rem">
+      <a href="${perplexityLink(s.name + ' biography India')}" target="_blank"><button class="btn-primary">🔍 Research</button></a>
+      <a href="${wikiLink(s.name)}" target="_blank"><button class="btn-outline">Wikipedia</button></a>
+    </div>`;
+  document.getElementById('detailContent').innerHTML = content;
+  document.getElementById('detailOverlay').classList.add('open');
+}
+
+function renderQuizHome() {
+  const area = document.getElementById('quiz-home-area');
+  const cats = [
+    {key:'puranas', icon:'📖', label:'18 Puranas', count:QUIZ_DATA.puranas.length, color:'var(--gold)'},
+    {key:'upanishads', icon:'🔆', label:'Upanishads', count:QUIZ_DATA.upanishads.length, color:'var(--teal)'},
+    {key:'gita', icon:'🕊️', label:'Bhagavad Gita', count:QUIZ_DATA.gita.length, color:'var(--teal)'},
+    {key:'mahabharata', icon:'⚔️', label:'Mahabharata', count:QUIZ_DATA.mahabharata.length, color:'var(--red)'},
+    {key:'history', icon:'🏛️', label:'Indian History', count:QUIZ_DATA.history.length, color:'var(--blue)'},
+    {key:'mixed', icon:'🎲', label:'Mixed Challenge', count:'All', color:'var(--purple)'}
+  ];
+  area.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.875rem;margin-bottom:1.5rem">
+      ${cats.map(c=>`
+        <div class="card" onclick="startQuiz('${c.key}')" style="text-align:center;padding:1.25rem .75rem">
+          <div style="font-size:2rem;margin-bottom:.5rem">${c.icon}</div>
+          <div style="font-size:.875rem;font-weight:700">${c.label}</div>
+          <div style="font-size:.75rem;color:${c.color};margin-top:.25rem">${c.count} questions</div>
+        </div>
+      `).join('')}
+    </div>
+    <div style="font-size:.8rem;color:var(--text3);margin-bottom:.5rem">Your total score: <span style="color:var(--primary);font-weight:700">${score.toLocaleString()} pts</span></div>`;
+}
+
+function startQuiz(category) {
+  let pool = [];
+  if(category === 'mixed') {
+    pool = [...QUIZ_DATA.puranas, ...QUIZ_DATA.upanishads, ...QUIZ_DATA.gita, ...QUIZ_DATA.mahabharata, ...QUIZ_DATA.history];
+  } else {
+    pool = [...(QUIZ_DATA[category]||[])];
+  }
+  pool = pool.sort(()=>Math.random()-.5).slice(0,10);
+  quizState = { questions: pool, current: 0, score: 0, category, answered: false };
+  renderQuiz();
+}
+
+function renderQuiz() {
+  const area = document.getElementById('quiz-area');
+  const { questions, current, score: qs } = quizState;
+  if(!questions.length) { area.innerHTML = '<div class="no-content">Select a category above to start the quiz!</div>'; return; }
+  if(current >= questions.length) {
+    const finalScore = qs * 200;
+    const total = parseInt(localStorage.getItem('bhk_score')||'0') + finalScore;
+    localStorage.setItem('bhk_score', total);
+    document.getElementById('totalScore').textContent = total.toLocaleString();
+    score = total;
+    const existing = leaderboard.find(x=>x.name==='You');
+    if(existing) { existing.pts = total; } else { leaderboard.push({name:'You',pts:total,avatar:'🎓'}); }
+    leaderboard.sort((a,b)=>b.pts-a.pts);
+    localStorage.setItem('bhk_lb', JSON.stringify(leaderboard.slice(0,10)));
+    const pct = Math.round((qs/questions.length)*100);
+    const grade = pct===100?'🏆 Perfect!':pct>=80?'🌟 Excellent!':pct>=60?'👍 Good!':'📚 Keep Learning!';
+    area.innerHTML = `
+      <div class="quiz-card" style="text-align:center">
+        <div style="font-size:3.5rem;margin-bottom:.75rem">${pct===100?'🏆':pct>=80?'🌟':pct>=60?'🎉':'📚'}</div>
+        <h3 style="font-size:1.4rem;margin-bottom:.5rem">${grade}</h3>
+        <p style="color:var(--text2);margin:.5rem 0">You answered <strong style="color:var(--text)">${qs} out of ${questions.length}</strong> correctly</p>
+        <div style="margin:1rem auto;max-width:300px">
+          <div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--text2);margin-bottom:.375rem"><span>Score</span><span>${pct}%</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${pct===100?'var(--gold)':pct>=60?'var(--green)':'var(--red)'}"></div></div>
+        </div>
+        <div style="font-size:1.75rem;font-weight:800;color:var(--primary);margin:.75rem 0">+${finalScore} pts</div>
+        <div style="font-size:.8rem;color:var(--text3)">Total score: ${total.toLocaleString()} pts</div>
+        <div style="margin-top:1.5rem;display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap">
+          <button class="btn-primary" onclick="startQuiz('${quizState.category}')">🔄 Try Again</button>
+          <button class="btn-outline" onclick="renderQuizHome();document.getElementById('quiz-area').innerHTML=''">🏠 Quiz Home</button>
+          <button class="btn-outline" onclick="showTab('leaderboard')">🏆 Leaderboard</button>
+        </div>
+      </div>`;
+    return;
+  }
+  const q = questions[current];
+  area.innerHTML = `
+    <div class="quiz-card">
+      <div class="progress-bar"><div class="progress-fill" style="width:${(current/questions.length)*100}%"></div></div>
+      <div class="quiz-q">Q${current+1}. ${q.q}</div>
+      <div class="quiz-options">
+        ${q.opts.map((o,i)=>`<button class="quiz-opt" id="opt-${i}" onclick="answerQuiz(${i})">${o}</button>`).join('')}
+      </div>
+      <div class="quiz-explanation" id="quiz-exp">${q.exp}</div>
+      <div style="margin-top:1rem;font-size:.875rem;color:var(--text3)">Question ${current+1} of ${questions.length} · Score: ${qs}</div>
+    </div>`;
+}
+
+function answerQuiz(idx) {
+  if(quizState.answered) return;
+  quizState.answered = true;
+  const q = quizState.questions[quizState.current];
+  document.querySelectorAll('.quiz-opt').forEach(btn=>btn.style.pointerEvents='none');
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts[q.ans].classList.add('correct');
+  if(idx !== q.ans) opts[idx].classList.add('wrong');
+  else quizState.score++;
+  document.getElementById('quiz-exp').classList.add('show');
+  setTimeout(()=>{ quizState.current++; quizState.answered=false; renderQuiz(); }, 2000);
+}
+
+function renderLeaderboard() {
+  const lb = [...leaderboard].sort((a,b)=>b.pts-a.pts).slice(0,10);
+  document.getElementById('lb-content').innerHTML = `
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+      ${lb.map((p,i)=>`
+        <div class="lb-row">
+          <div class="lb-rank ${i===0?'gold':i===1?'silver':i===2?'bronze':''}">#${i+1}</div>
+          <div class="lb-avatar">${p.avatar}</div>
+          <div class="lb-info">
+            <div class="lb-name">${p.name}</div>
+            <div class="lb-score">${p.pts >= 9999 ? 'Legendary' : 'Total points'}</div>
+          </div>
+          <div class="lb-pts">${p.pts.toLocaleString()}</div>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+function renderBookmarks() {
+  const content = document.getElementById('bookmarks-content');
+  if(!bookmarks.length) { content.innerHTML = '<div class="no-content">No bookmarks yet. Click 🏷️ on any card to save it.</div>'; return; }
+  const allItems = [
+    ...VEDAS_DATA.map(v=>({id:`veda-${v.id}`, icon:v.icon, name:v.name, sub:'Veda', action:`showTab('vedas');openVeda('${v.id}')`})),
+    ...SAINTS_DATA.map(s=>({id:`saint-${s.id}`, icon:s.icon, name:s.name, sub:'Bhakti Saint', action:`showTab('saints');openSaint('${s.id}')`})),
+    ...TEMPLES_DATA.map(t=>({id:`temple-${t.id}`, icon:t.icon, name:t.name, sub:'Sacred Site', action:`showTab('temples');openTemple('${t.id}')`})),
+    ...UPANISHADS.map(u=>({id:`upan-${u.id}`, icon:u.icon, name:u.name, sub:'Upanishad', action:`showTab('upanishads');openUpanishad('${u.id}')`})),
+    ...PURANAS.map(p=>({id:p.id, icon:p.icon, name:p.name, sub:'Purana', action:`openPurana('${p.id}')`})),
+    ...SAGES_DATA.map(s=>({id:`sage-${s.name}`, icon:s.icon, name:s.name, sub:s.title, action:`openSage('${s.name}')`})),
+    ...PARVAS.map(p=>({id:`parva-${p.num}`, icon:p.icon, name:p.name, sub:'Mahabharata Parva', action:`showTab('mahabharata');showParva(${p.num-1})`})),
+    ...GITA_CHAPTERS.map(c=>({id:`gita-${c.num}`, icon:'🕊️', name:`Chapter ${c.num}: ${c.name}`, sub:'Bhagavad Gita', action:`showTab('gita');showGitaChapter(${c.num-1})`}))
+  ];
+  const bookmarked = allItems.filter(item=>bookmarks.includes(item.id));
+  content.innerHTML = `<div class="grid-3">${bookmarked.map(item=>`
+    <div class="card" onclick="${item.action}">
+      <span class="card-icon">${item.icon}</span>
+      <h3>${item.name}</h3>
+      <p>${item.sub}</p>
+      <div class="card-footer">
+        <button class="btn-sm" onclick="event.stopPropagation();toggleBookmark('${item.id}','${item.name}',event);renderBookmarks()">Remove</button>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+
+
+// ==================== VEDAS DATA ====================
+const VEDAS_DATA = [
+  { id:'rigveda', icon:'🔥', name:'Rigveda', hymns:'10,552', mandalas:10, tag:'tag-red',
+    tagline:'The oldest book of humanity — hymns of fire and light',
+    summary:'The Rigveda is the oldest of the four Vedas and one of the oldest known religious texts in the world. Composed between 1700–1100 BCE, it contains 10,552 hymns (richas) organized in 10 mandalas (books), addressed to deities like Agni, Indra, Varuna, Surya, and Soma.',
+    deities:['Agni (fire)','Indra (thunder/rain)','Varuna (cosmic order)','Surya (sun)','Soma (sacred plant/moon)','Ushas (dawn)','Mitra (friendship)'],
+    famousHymns:['Nasadiya Sukta (10.129) — Creation hymn: "Who knows from where creation came?"','Purusha Sukta (10.90) — Cosmic Person hymn','Gayatri Mantra (3.62.10) — the most sacred Vedic prayer','Vishvamitra\'s hymns to Indra','Vak Sukta — the hymn to the goddess of speech'],
+    gayatri:'ॐ भूर्भुवः स्वः तत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि धियो यो नः प्रचोदयात्',
+    gayatriMeaning:'We meditate on the divine light of the sun. May that divine light illuminate our minds.',
+    significance:'The Rigveda established the Vedic tradition, the Sanskrit language, and the concept of Rta (cosmic order). Its Gayatri Mantra is still chanted daily by millions.'
+  },
+  { id:'samaveda', icon:'🎵', name:'Samaveda', hymns:'1,875', mandalas:null, tag:'tag-teal',
+    tagline:'The Veda of melodies — music as the path to the divine',
+    summary:'The Samaveda is the "Veda of melodies." Almost all its hymns are taken from the Rigveda but set to musical notations (svaras) for chanting during Soma sacrifices. It is the foundation of Indian classical music.',
+    deities:['Soma (primary deity)','Agni','Indra','Vishnu'],
+    famousHymns:['Soma Pavamana hymns — 114 hymns for the Soma ritual','Opening hymn to Agni','Chandogya Upanishad embedded within it','The Udgitha (Om chanting) practice','Hymns of the Sama priests (Udgatri)'],
+    gayatri:'उद्गीथ — Om iti ekaksharam brahma',
+    gayatriMeaning:'Om — this single syllable is Brahman. The Udgitha is the chanting of Om.',
+    significance:'The Samaveda gave birth to Indian classical music. The 7 svaras (notes) of Indian music — Sa Re Ga Ma Pa Dha Ni — originated from Samavedic chanting traditions.'
+  },
+  { id:'yajurveda', icon:'🌿', name:'Yajurveda', hymns:'1,875', mandalas:null, tag:'tag-blue',
+    tagline:'The Veda of ritual action — doing the sacred',
+    summary:'The Yajurveda contains prose mantras for performing Vedic rituals and sacrifices (yajnas). It exists in two recensions: Krishna (Black) Yajurveda (Taittiriya) and Shukla (White) Yajurveda (Vajasaneyi). The Upanishads of the Yajurveda are among the most profound.',
+    deities:['Rudra','Vishnu','Prajapati','Varuna','Indra'],
+    famousHymns:['Shri Rudram — the most powerful hymn to Shiva','Purusha Sukta in its Yajurvedic version','Shanti Path — the peace invocation','Mahamrityunjaya Mantra — the great death-conquering mantra','Ishavasya Upanishad (18 verses of the Isha Upanishad)'],
+    gayatri:'ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम् | उर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय मामृतात् ||',
+    gayatriMeaning:'Mahamrityunjaya Mantra: We worship the three-eyed Lord Shiva. May He free us from the bondage of death, like a ripe cucumber from the vine.',
+    significance:'The Shri Rudram and Mahamrityunjaya Mantra from the Yajurveda are among the most chanted mantras in the world today. The Taittiriya and Brihadaranyaka Upanishads belong to this Veda.'
+  },
+  { id:'atharvaveda', icon:'🌙', name:'Atharvaveda', hymns:'5,987', mandalas:20, tag:'tag-purple',
+    tagline:'The Veda of everyday life — healing, protection, and the mysteries',
+    summary:'The Atharvaveda is the most practical of all Vedas, containing hymns for everyday human concerns — healing, protection, love, prosperity, and warding off evil. It reveals the magical, healing, and domestic side of ancient Indian life.',
+    deities:['Bhumi (Earth)','Kama (desire/love)','Varuna','Rudra','Skambha (cosmic pillar)'],
+    famousHymns:['Bhumi Sukta (12.1) — "Earth our Mother" — the ecology hymn','Kama Sukta — hymns of love and attraction','Prithvi Sukta — hymns for healing and medicine','Skambha Sukta — the cosmic pillar hymn','Hymns for childbirth, marriage, agriculture'],
+    gayatri:'माता भूमिः पुत्रोऽहं पृथिव्याः',
+    gayatriMeaning:'The Earth is my mother; I am her son/daughter. (Bhumi Sukta — Atharvaveda 12.1.12)',
+    significance:'The Atharvaveda is the source of Ayurveda (medicine), political science (Arthashastra foundations), and daily domestic rituals. The Mundaka, Mandukya, and Prashna Upanishads belong to this Veda.'
+  }
+];
+
+// ==================== BHAKTI SAINTS DATA ====================
+const SAINTS_DATA = [
+  {id:'mirabai', icon:'🌹', name:'Mirabai', period:'1498–1547 CE', region:'north', deity:'Krishna',
+   tagline:'The princess who chose Krishna over a kingdom',
+   bio:'Mirabai was a Rajput princess who abandoned royal life for total devotion to Krishna. Despite severe persecution by her in-laws, she composed hundreds of bhajans of extraordinary beauty. Her songs of longing, love, and surrender are sung across India to this day.',
+   famousBhajan:'"Payo ji maine Ram ratan dhan payo" — I have received the jewel of Ram\'s name, a treasure beyond all wealth.',
+   teachings:['Divine love transcends all social barriers','The devotee-God relationship as the highest romance','Suffering as the purification of love','Fearlessness in the face of persecution'],
+   works:['Padavali — collection of bhajans','Narsi Mehta\'s Mayra','Raga Govind']},
+  {id:'kabir', icon:'🌟', name:'Kabir Das', period:'1440–1518 CE', region:'north', deity:'Nirguna Brahman',
+   tagline:'The weaver-mystic who united Hindu and Muslim wisdom',
+   bio:'Kabir was a 15th century mystic poet and weaver from Varanasi who criticized empty ritual in both Hindu and Muslim traditions. His dohas (couplets) contain razor-sharp wisdom that cuts through hypocrisy and points directly to inner truth.',
+   famousBhajan:'"Bura jo dekhan main chala, bura na miliya koy. Jo dil khoja aapna, mujhse bura na koy." — I went searching for evil; I found none. When I searched my own heart, I found no one more evil than me.',
+   teachings:['God is formless — beyond temples and mosques','Direct inner experience over religious ritual','The guru as essential for awakening','Social equality — all humans are one'],
+   works:['Bijak — the primary collection','Kabir Granthavali','Dohas (2-line wisdom couplets)']},
+  {id:'tukaram', icon:'💐', name:'Sant Tukaram', period:'1608–1650 CE', region:'west', deity:'Vitthal (Krishna)',
+   tagline:'The farmer-saint whose abhangas shook Maharashtra',
+   bio:'Tukaram was a simple farmer from Pune district who became Maharashtra\'s greatest Bhakti saint. His abhangas (a poetic form) in Marathi describe the struggles and ecstasies of a common man\'s devotion to Vitthal of Pandharpur.',
+   famousBhajan:'"Aahe Vitthal ubha bheema tiri, kara katavari thevan" — Vitthal stands on the bank of the Bhima river, hands on his hips, waiting for his devotees.',
+   teachings:['God belongs to the poor and humble','Social work as worship','Honest livelihood is itself dharma','Surrender everything to God — not just prayers'],
+   works:['Gatha — collected abhangas (over 4,000 poems)']},
+  {id:'chaitanya', icon:'🌊', name:'Chaitanya Mahaprabhu', period:'1486–1534 CE', region:'east', deity:'Radha-Krishna',
+   tagline:'The golden avatar who danced the world into devotion',
+   bio:'Sri Chaitanya was a Bengali saint considered by followers to be the joint avatar of Radha and Krishna. He initiated the Sankirtan movement — congregational chanting of divine names — which transformed Bengal and all of India.',
+   famousBhajan:'"Hare Krishna Hare Krishna Krishna Krishna Hare Hare, Hare Rama Hare Rama Rama Rama Hare Hare" — The Maha-mantra which Chaitanya spread across India.',
+   teachings:['Nama Sankirtan — chanting God\'s name as the supreme yoga for Kali Yuga','Acintya Bheda Abheda — inconceivable simultaneous oneness and difference','Prema (divine love) as the highest human attainment','Universal brotherhood — God\'s love for all'],
+   works:['Shikshashtaka — 8 verses (his only written work)','Chaitanya Charitamrita (by Krishnadas Kaviraja)']},
+  {id:'ramakrishna', icon:'🌺', name:'Sri Ramakrishna', period:'1836–1886 CE', region:'east', deity:'Kali/All deities',
+   tagline:'The mystic who lived every religion from the inside',
+   bio:'Sri Ramakrishna Paramahamsa was a 19th century Bengali mystic who directly experienced God through multiple religious paths — Hindu, Muslim, Christian — and proclaimed their unity. His disciple Swami Vivekananda spread his message worldwide.',
+   famousBhajan:'"Jato mat, tato path" — As many faiths, so many paths to God.',
+   teachings:['All religions lead to the same God','Direct experience of God is possible for everyone','The Divine Mother (Kali) as the ultimate reality','Maya and the world as God\'s play (lila)'],
+   works:['Gospel of Sri Ramakrishna (by Mahendranath Gupta)','Kathamrita — conversations']},
+  {id:'vivekananda', icon:'⚡', name:'Swami Vivekananda', period:'1863–1902 CE', region:'east', deity:'Brahman/Shiva',
+   tagline:'The roaring lion who took Vedanta to the world',
+   bio:'Swami Vivekananda was Ramakrishna\'s foremost disciple who electrified the 1893 Parliament of World Religions in Chicago. He synthesized Vedantic philosophy into practical spiritual action and founded the Ramakrishna Mission.',
+   famousBhajan:'"Arise, awake, and stop not till the goal is reached." — His call to the youth of India.',
+   teachings:['Practical Vedanta — serve humanity as God','Strength is life, weakness is death','The potential divinity of every human soul','Seva (service) as the highest worship'],
+   works:['Raja Yoga','Karma Yoga','Bhakti Yoga','Jnana Yoga','Complete Works (9 volumes)']},
+  {id:'annamacharya', icon:'🎶', name:'Annamacharya', period:'1408–1503 CE', region:'south', deity:'Venkateshwara',
+   tagline:'The father of Telugu devotional music',
+   bio:'Annamacharya (Annamayya) composed 32,000 sankeertanas (devotional compositions) in praise of Lord Venkateshwara of Tirupati — more than any other composer in Indian history. He is called the Pada Kavita Pitamaha (grandfather of verse poetry).',
+   famousBhajan:'"Brahmam okate para brahman okate, jagamantha brahmamaya" — Brahman is one; the supreme Brahman is one; the entire universe is pervaded by Brahman.',
+   teachings:['Every aspect of daily life as an offering to God','The equality of all devotees before the Lord','Divine grace as the only means of liberation','Music as the highest form of worship'],
+   works:['32,000 Sankeertanas (only ~14,000 recovered from copper plates)']},
+  {id:'thyagaraja', icon:'🎵', name:'Tyagaraja', period:'1767–1847 CE', region:'south', deity:'Rama',
+   tagline:'The Carnatic music trinity — Rama\'s greatest singer',
+   bio:'Tyagaraja is one of the three pillars of Carnatic classical music. He composed over 700 kritis (compositions) in Telugu and Sanskrit in praise of Rama. His Pancharatna Kritis (five gems) are considered masterpieces of both music and devotion.',
+   famousBhajan:'"Endaro Mahanubhavulu andari ki vandanamulu" — Salutations to all the great souls who have realized God.',
+   teachings:['Nada (sound/music) as the path to Brahman','Rama as the personal God who responds to sincere prayer','The unity of bhakti and musical art','Poverty and simplicity as spiritual wealth'],
+   works:['Pancharatna Kritis','Prahlada Bhakti Vijayam opera','700+ kritis in multiple ragas']},
+  {id:'narsi_mehta', icon:'🌼', name:'Narsinh Mehta', period:'1414–1481 CE', region:'west', deity:'Krishna',
+   tagline:'Adi Kavi of Gujarati literature — Gandhi\'s favourite',
+   bio:'Narsinh Mehta is the first great poet of Gujarati literature. His bhajan "Vaishnava Jana To" — later Mahatma Gandhi\'s favourite song — defines the character of a true Vaishnava (devotee of Vishnu) as one who feels others\' pain as their own.',
+   famousBhajan:'"Vaishnava jana to tene kahiye je peed parayi jaane re" — A true Vaishnava is one who feels the pain of others as their own.',
+   teachings:['Compassion as the highest devotion','Breaking caste barriers through devotion','Service to the poor as service to God','The guru\'s grace as essential'],
+   works:['Vaishnava Jana To','Sudama Charitra','Hundi — letters to God','Govind Gamana']},
+  {id:'andal', icon:'🌷', name:'Andal (Nachiyar)', period:'8th century CE', region:'south', deity:'Vishnu',
+   tagline:'The only woman among the 12 Alvar saints',
+   bio:'Andal is the only woman among the 12 Alvar poet-saints of South India. She is considered an incarnation of Bhudevi (Earth goddess). Her works Tiruppavai and Nachiyar Tirumozhi are devotional masterpieces still recited daily in Vaishnava temples.',
+   famousBhajan:'"Margazhi tingal madhi nirainda nannalal" — In the holy month of Margazhi, on this auspicious full moon day... (opening of Tiruppavai)',
+   teachings:['The devotee as the bride of God — Madhura Bhakti','Longing for God as the highest human feeling','The sacred month of Margazhi as the time of awakening','Women\'s equal right to divine love'],
+   works:['Tiruppavai — 30 verses (recited daily in December-January)','Nachiyar Tirumozhi — 143 verses']},
+  {id:'tansen', icon:'🎸', name:'Tansen', period:'1506–1589 CE', region:'north', deity:'Shiva/Music',
+   tagline:'The greatest musician of the Mughal era — a living legend',
+   bio:'Tansen was the court musician of Emperor Akbar and one of the Navaratnas (nine gems). Born a Hindu, he became a disciple of Swami Haridas and later of Mohammed Ghaus. His mastery of ragas was said to be supernatural — he could light lamps with Raga Deepak and bring rain with Raga Megh Malhar.',
+   famousBhajan:'"Man lago mero yaar fakiri mein" — My mind is absorbed in the mystic\'s way.',
+   teachings:['Music as a path to spiritual transformation','The raga as a living entity with its own consciousness','Dedication to the guru as the foundation of mastery','Art as the union of the human and divine'],
+   works:['Sangita Sara','Ragamala (attributed)','Numerous dhrupad compositions']},
+  {id:'guru_nanak', icon:'✨', name:'Guru Nanak Dev Ji', period:'1469–1539 CE', region:'north', deity:'Waheguru (One God)',
+   tagline:'Founder of Sikhism — Ik Onkar (God is One)',
+   bio:'Guru Nanak Dev Ji was the founder of the Sikh faith and the first of the ten Sikh Gurus. His universal message of Ik Onkar (One God), equality of all humans, and rejection of caste and ritual transformed Punjab and established one of the world\'s great religions.',
+   famousBhajan:'"Ik Onkar Satnam Karta Purakh Nirbhao Nirvair..." — The Mool Mantar: One God, whose name is Truth, the Creator, without fear, without enmity.',
+   teachings:['Ik Onkar — absolute unity of God beyond all forms','Nam Simran — constant remembrance of God\'s name','Seva — selfless service as worship','Kirat Karo — honest labour; Vand Chakko — share with others'],
+   works:['Guru Granth Sahib (contains his 974 hymns)','Japji Sahib','Asa di Var']}
+];
+
+// ==================== YOGA DATA ====================
+const YOGA_DATA = [
+  {id:'jnana', icon:'💡', name:'Jnana Yoga', title:'The Path of Knowledge',
+   summary:'The yoga of pure knowledge and self-inquiry. Through discrimination (viveka), dispassion (vairagya), and the constant practice of "Who am I?", the Jnani dissolves the illusion of the separate self.',
+   practices:['Sravana — listening to teachings from the guru','Manana — deep reflection on what has been heard','Nididhyasana — sustained meditation on the truth','Self-inquiry: Atma Vichara — "Who am I?"','Viveka — discrimination between the real and unreal'],
+   keyTeachers:['Adi Shankaracharya','Ramana Maharshi','Nisargadatta Maharaj'],
+   suitedFor:'Those with an intellectual temperament who seek direct understanding over devotion or ritual.',
+   keyText:'Vivekachudamani by Shankaracharya'
+  },
+  {id:'bhakti', icon:'❤️', name:'Bhakti Yoga', title:'The Path of Devotion',
+   summary:'The yoga of love and surrender. The Bhakta (devotee) transforms all emotions — especially love — into devotion to the divine. The nine forms of Bhakti (Navadha Bhakti) provide a complete system.',
+   practices:['Shravana — listening to stories of God','Kirtana — singing God\'s names and glories','Smarana — constant remembrance of God','Pada Sevana — serving at God\'s feet','Archana — ritual worship','Vandana — prayer and prostration','Dasya — serving as a servant of God','Sakhya — relating to God as a friend','Atma Nivedana — total surrender'],
+   keyTeachers:['Narada','Chaitanya Mahaprabhu','Mirabai','Tukaram','Ramanuja'],
+   suitedFor:'Those with a loving, emotional temperament who find the dry intellectual path difficult.',
+   keyText:'Narada Bhakti Sutras; Bhagavata Purana'
+  },
+  {id:'karma', icon:'⚙️', name:'Karma Yoga', title:'The Path of Selfless Action',
+   summary:'The yoga of action performed without attachment to results — dedicating all work to the divine. The Karma Yogi transforms ordinary daily work into a spiritual practice through the right inner attitude.',
+   practices:['Do your duty fully without attachment to results','Dedicate all actions to God — Ishvara Pranidhana','See the divine in all people you serve','Work as worship — every job is sacred','Practice equanimity in success and failure'],
+   keyTeachers:['Krishna (Bhagavad Gita)','Swami Vivekananda','Mahatma Gandhi'],
+   suitedFor:'Those who are active by nature and find sitting still for meditation difficult.',
+   keyText:'Bhagavad Gita Chapters 3, 5, 18'
+  },
+  {id:'raja', icon:'🧘', name:'Raja Yoga (Ashtanga)', title:'The Royal Path — 8 Limbs',
+   summary:'Patanjali\'s systematic 8-limbed path to samadhi. The most structured of all yoga paths, providing step-by-step practices from ethical purification to the final stillness of pure consciousness.',
+   practices:['Yama — 5 ethical restraints (ahimsa, satya, asteya, brahmacharya, aparigraha)','Niyama — 5 observances (saucha, santosha, tapas, svadhyaya, Ishvara pranidhana)','Asana — steady, comfortable posture','Pranayama — regulation of the breath','Pratyahara — withdrawal of the senses','Dharana — concentration on a single point','Dhyana — sustained meditation (flow state)','Samadhi — absorption, union with the object of meditation'],
+   keyTeachers:['Patanjali','Swami Vivekananda','B.K.S. Iyengar','Krishnamacharya'],
+   suitedFor:'Those who are disciplined and methodical and seek a scientific approach to spiritual development.',
+   keyText:'Yoga Sutras of Patanjali'
+  },
+  {id:'kundalini', icon:'🐍', name:'Kundalini Yoga', title:'The Yoga of Serpent Power',
+   summary:'The yoga of awakening the dormant spiritual energy (Kundalini Shakti) coiled at the base of the spine. When awakened through practice, it rises through seven chakras (energy centers) to the crown, producing enlightenment.',
+   practices:['Pranayama — especially Kapalabhati and Bhastrika','Bandhas — energy locks (Mula, Uddiyana, Jalandhara)','Mudras — energy seals','Chakra meditation — focusing on energy centers','Mantra chanting','Guru Shakti — transmission from a realized teacher'],
+   keyTeachers:['Swami Sivananda','Yogi Bhajan','Swami Satyananda Saraswati'],
+   suitedFor:'Advanced practitioners with strong physical and mental foundations.',
+   keyText:'Hatha Yoga Pradipika; Shat Chakra Nirupana'
+  },
+  {id:'tantra', icon:'🌀', name:'Tantra', title:'The Path That Embraces Everything',
+   summary:'Tantra is the system of spiritual practice that uses the energy of the body, mind, and the world as the vehicle for liberation — not escaping the world but transforming it. The body is not an obstacle but a temple.',
+   practices:['Mantra — sacred sound vibrations','Yantra — sacred geometric diagrams','Nyasa — placing mantras in the body','Puja — elaborate ritual worship','Kundalini awakening practices','Sri Vidya — the complete Shakta system'],
+   keyTeachers:['Abhinavagupta (Kashmir Shaivism)','Ramakrishna','Anandamayi Ma'],
+   suitedFor:'Those who cannot find God by rejecting the world, but by embracing and transforming it.',
+   keyText:'Mahanirvana Tantra; Kularnava Tantra; Tantraloka by Abhinavagupta'
+  },
+  {id:'mantra', icon:'🔔', name:'Mantra Yoga', title:'The Yoga of Sacred Sound',
+   summary:'The systematic use of sacred sound vibrations (mantras) to purify the mind, awaken consciousness, and attain liberation. Every deity has a corresponding mantra; each mantra is a direct form of the divine.',
+   practices:['Japa — repetition of a mantra (108 or 1008 times)','Manasika Japa — mental repetition (most powerful)','Vachika Japa — verbal repetition','Likhita Japa — written repetition','Ajapa Japa — the mantra "So-Ham" with every breath'],
+   keyTeachers:['Narada','All Bhakti saints','Swami Sivananda'],
+   suitedFor:'Everyone — Mantra Yoga is the easiest and most universal path, suitable for Kali Yuga.',
+   keyText:'Mantra Mahodadhi; Japa Yoga by Swami Sivananda'
+  },
+  {id:'hatha', icon:'🌱', name:'Hatha Yoga', title:'The Yoga of Physical Mastery',
+   summary:'Hatha (Ha = sun, Tha = moon) yoga uses physical postures (asanas), breathing practices (pranayama), and purification techniques (shatkarmas) to balance solar and lunar energies and prepare the body-mind for higher meditation.',
+   practices:['Asanas — 84 classical postures (especially 32 key ones)','Pranayama — 8 types of breathing practices','Shatkarmas — 6 purification practices','Mudras and Bandhas','Trataka — concentrated gazing','Shavasana — total relaxation'],
+   keyTeachers:['Matsyendranath','Gorakhnath','Swami Sivananda','T. Krishnamacharya','B.K.S. Iyengar'],
+   suitedFor:'Those who need to work with the physical body first before approaching subtler practices.',
+   keyText:'Hatha Yoga Pradipika by Swami Swatmarama'
+  }
+];
+
+// ==================== SACRED SITES DATA ====================
+const TEMPLES_DATA = [
+  // CHAR DHAM
+  {id:'badrinath', icon:'🏔️', name:'Badrinath', category:'chardham', location:'Uttarakhand', deity:'Vishnu (Badrinarayan)',
+   tagline:'The abode of Vishnu in the Himalayas',
+   desc:'Situated at 3,133m in the Garhwal Himalayas, Badrinath is one of the most sacred Vishnu temples. The self-manifested (Swayambhu) black stone image of Badrinarayan sits between the Nar and Narayan mountain ranges. The hot spring Tapt Kund is right outside.',
+   significance:'One of the 108 Divya Desams and the most important Char Dham. Adi Shankaracharya revived the temple in the 8th century and meditated here.',
+   bestTime:'May to November (temple remains closed in winter due to snowfall)'},
+  {id:'dwarka', icon:'🌊', name:'Dwarka', category:'chardham', location:'Gujarat', deity:'Krishna (Dwarkadhish)',
+   tagline:'Krishna\'s golden city — sunken beneath the sea',
+   desc:'Dwarka was Krishna\'s capital city, mentioned in the Mahabharata. The Dwarkadhish temple stands on the banks of the Gomti river where it meets the Arabian Sea. Underwater excavations have found an ancient submerged city off the coast.',
+   significance:'One of the four Char Dhams and also one of the seven Moksha-Puri (cities that grant liberation). The Dwarkadhish temple\'s 72m high shikhara is a masterpiece of Solanki architecture.',
+   bestTime:'October to March'},
+  {id:'puri', icon:'🌺', name:'Puri (Jagannath)', category:'chardham', location:'Odisha', deity:'Jagannath (Krishna)',
+   tagline:'Lord of the Universe — where God eats and plays',
+   desc:'The Jagannath temple of Puri is one of India\'s most beloved and unique shrines. The unique wooden images of Jagannath, Balabhadra, and Subhadra are renewed every 12-19 years in the Nabakalebara ritual. The Rath Yatra festival draws millions.',
+   significance:'One of the Char Dhams. The Jagannath form — with its large round eyes and unfinished arms — is a unique symbol of God\'s infinite, formless nature made lovingly manifest.',
+   bestTime:'June-July for Rath Yatra; October to March otherwise'},
+  {id:'rameswaram', icon:'🏝️', name:'Rameswaram', category:'chardham', location:'Tamil Nadu', deity:'Shiva (Ramanathaswamy)',
+   tagline:'Where Rama worshipped Shiva — the southernmost Dham',
+   desc:'Rameswaram is the island from which Rama built his bridge to Lanka. The Ramanathaswamy temple has the longest temple corridor in India (1,220m). The temple has 22 sacred theerthams (wells) each with differently flavoured water.',
+   significance:'One of the Char Dhams and also a Jyotirlinga. It is both a Shaiva and Vaishnava pilgrimage — uniquely honoured by both traditions.',
+   bestTime:'October to April'},
+
+  // JYOTIRLINGAS
+  {id:'somnath', icon:'🌙', name:'Somnath', category:'jyotirlinga', location:'Gujarat', deity:'Shiva (Somnath)',
+   tagline:'The eternal Jyotirlinga — destroyed and reborn 17 times',
+   desc:'Somnath is the first and most prominent of the 12 Jyotirlingas. It has been destroyed 17 times by various invaders and rebuilt each time — a testament to the indestructible faith of the devotees. The present temple was rebuilt after Indian independence under Sardar Patel\'s initiative.',
+   significance:'The name means "Lord of the Moon" — Soma (Moon) was cured of his wasting disease here by worshipping Shiva. The story is in the Skanda Purana.',
+   bestTime:'October to March'},
+  {id:'kashi', icon:'🔥', name:'Kashi Vishwanath', category:'jyotirlinga', location:'Varanasi, UP', deity:'Shiva (Vishwanath)',
+   tagline:'The eternal city — the axis of the universe',
+   desc:'Kashi (Varanasi) is perhaps the holiest city in the world. The Kashi Vishwanath temple houses one of the 12 Jyotirlingas. Dying in Kashi is believed to grant instant liberation — Shiva himself whispers the Taraka mantra (Ram) in the ears of the dying.',
+   significance:'Kashi is said to rest on Shiva\'s trident — it never sinks. The burning ghats of Manikarnika and Harishchandra have been continuously burning for thousands of years.',
+   bestTime:'October to March; Maha Shivaratri'},
+  {id:'tirupati', icon:'🪔', name:'Tirupati Balaji', category:'divyadesam', location:'Andhra Pradesh', deity:'Vishnu (Venkateswara)',
+   tagline:'The richest temple in the world — 50,000 pilgrims daily',
+   desc:'The Tirumala Venkateswara temple is the most visited and wealthiest religious institution in the world, with over 50,000 pilgrims daily. The self-manifested image of Venkateswara (Balaji) is considered one of the most powerful manifestations of Vishnu.',
+   significance:'One of the 108 Divya Desams. The haircut offered by devotees (tonsure) is the most famous ritual — millions offer their hair as a vow. The temple receives gold, jewels, and cash donations in the hundreds of crores.',
+   bestTime:'Any time, though avoid peak seasons; Brahmotsavam festival is most auspicious'},
+  {id:'vaishno_devi', icon:'⛰️', name:'Vaishno Devi', category:'shaktipeeth', location:'Jammu & Kashmir', deity:'Devi Vaishno (Durga-Lakshmi-Saraswati)',
+   tagline:'The mountain cave of the Divine Mother',
+   desc:'The Vaishno Devi shrine is located in a natural cave at 5,200 feet in the Trikuta mountains. The three natural rock formations (Pindis) represent Mahakali, Mahalakshmi, and Mahasaraswati. Over 8 million pilgrims trek 14km to the cave each year.',
+   significance:'One of the most important Shakti Peethas. According to legend, Vaishnavi (a form of the Goddess) took refuge in this cave after being pursued by the demon Bhairavnath, whom she finally slew.',
+   bestTime:'March to July; October to February for snowfall experience'},
+  {id:'kamakhya', icon:'🌺', name:'Kamakhya Temple', category:'shaktipeeth', location:'Assam', deity:'Kamakhya Devi (Shakti)',
+   tagline:'The most powerful Shakti Peetha — the womb of the universe',
+   desc:'The Kamakhya temple in Guwahati is the most important of the 51 Shakti Peethas. There is no image of the Goddess here — instead, a natural rock fissure representing the yoni (creative power) of the Goddess is worshipped. The annual Ambubachi Mela celebrates the Goddess\'s menstrual cycle.',
+   significance:'The Satipitha where Sati\'s womb fell after Vishnu severed her body. The temple is a major center of Tantric worship and attracts sadhus and tantrikas from across India.',
+   bestTime:'Ambubachi Mela (June); October to March'},
+  {id:'kedarnath', icon:'🗻', name:'Kedarnath', category:'jyotirlinga', location:'Uttarakhand', deity:'Shiva (Kedarnath)',
+   tagline:'The stone hump of Shiva — the highest Jyotirlinga',
+   desc:'Kedarnath temple (3,583m) is one of the highest Jyotirlingas, situated near the Mandakini river. The triangular-hump shaped Shivalinga is said to be the back hump of Shiva who took the form of a bull to escape the Pandavas. The temple is part of the Panch Kedar.',
+   significance:'After the 2013 Kedarnath floods that devastated the region, only the ancient temple remained standing — considered a miracle by devotees. Adi Shankaracharya attained mahasamadhi here at age 32.',
+   bestTime:'May to June; September to November'}
+];
+
+let currentSaintsFilter = 'all';
+let currentTemplesFilter = 'all';
+
+function renderVedas() {
+  const grid = document.getElementById('vedas-grid');
+  grid.innerHTML = VEDAS_DATA.map(v=>`
+    <div class="card" onclick="openVeda('${v.id}')">
+      <span class="card-icon">${v.icon}</span>
+      <h3>${v.name}</h3>
+      <p style="color:var(--primary);font-size:.8rem;margin-bottom:.375rem">${v.tagline}</p>
+      <p>${v.summary.substring(0,100)}...</p>
+      <div class="card-tags">
+        <span class="tag ${v.tag}">${v.hymns} hymns</span>
+        ${v.mandalas ? `<span class="tag">${v.mandalas} Mandalas</span>` : ''}
+      </div>
+      <div class="card-footer">
+        <button class="btn-sm btn-research" onclick="event.stopPropagation();window.open('${perplexityLink(v.name + ' Veda teachings hymns')}','_blank')">🔍 Research</button>
+        <button class="bookmark-btn" onclick="toggleBookmark('veda-${v.id}','${v.name}',event)">🏷️</button>
+      </div>
+    </div>`).join('');
+}
+
+function openVeda(id) {
+  const v = VEDAS_DATA.find(x=>x.id===id);
+  const content = `
+    <span class="detail-icon">${v.icon}</span>
+    <h2>${v.name}</h2>
+    <div class="detail-subtitle" style="color:var(--primary)">${v.tagline} · ${v.hymns} hymns</div>
+    <div class="detail-body">
+      <p>${v.summary}</p>
+      <div class="verse-box" style="margin:1rem 0">
+        <div class="verse-sanskrit" style="font-size:.95rem">${v.gayatri}</div>
+        <div class="verse-translation">${v.gayatriMeaning}</div>
+      </div>
+      <h4>Deities Addressed</h4>
+      <p>${v.deities.join(' · ')}</p>
+      <h4>Famous Hymns & Suktas</h4>
+      <ul>${v.famousHymns.map(h=>`<li>${h}</li>`).join('')}</ul>
+      <h4>Significance</h4>
+      <p>${v.significance}</p>
+    </div>
+    <div class="detail-links" style="margin-top:1.5rem">
+      <a href="${perplexityLink(v.name + ' complete guide')}" target="_blank"><button class="btn-primary">🔍 Research on Perplexity</button></a>
+      <a href="${wikiLink(v.name)}" target="_blank"><button class="btn-outline">Wikipedia</button></a>
+      <button class="btn-outline" onclick="toggleBookmark('veda-${v.id}','${v.name}')">🔖 Bookmark</button>
+    </div>`;
+  document.getElementById('detailContent').innerHTML = content;
+  document.getElementById('detailOverlay').classList.add('open');
+}
+
+function filterSaints(filter, btn) {
+  currentSaintsFilter = filter;
+  document.querySelectorAll('#saints-filter button').forEach(b=>{ b.style.borderColor=''; b.style.color=''; });
+  if(btn) { btn.style.borderColor='var(--primary)'; btn.style.color='var(--primary)'; }
+  renderSaintsGrid();
+}
+
+function renderSaintsGrid() {
+  const grid = document.getElementById('saints-grid');
+  const list = currentSaintsFilter === 'all' ? SAINTS_DATA : SAINTS_DATA.filter(s=>s.region===currentSaintsFilter);
+  grid.innerHTML = list.map(s=>`
+    <div class="card" onclick="openSaint('${s.id}')">
+      <span class="card-icon">${s.icon}</span>
+      <h3>${s.name}</h3>
+      <div style="font-size:.75rem;color:var(--primary);margin-bottom:.375rem">${s.period} · Deity: ${s.deity}</div>
+      <p style="font-style:italic;color:var(--text2);font-size:.8rem;margin-bottom:.375rem">"${s.tagline}"</p>
+      <p>${s.bio.substring(0,90)}...</p>
+      <div class="card-footer">
+        <button class="btn-sm btn-research" onclick="event.stopPropagation();window.open('${perplexityLink(s.name + ' bhakti saint')}','_blank')">🔍 Research</button>
+        <button class="bookmark-btn" onclick="toggleBookmark('saint-${s.id}','${s.name}',event)">🏷️</button>
+      </div>
+    </div>`).join('');
+}
+
+function openSaint(id) {
+  const s = SAINTS_DATA.find(x=>x.id===id);
+  const content = `
+    <span class="detail-icon">${s.icon}</span>
+    <h2>${s.name}</h2>
+    <div class="detail-subtitle" style="color:var(--primary)">${s.period} · ${s.deity}</div>
+    <div class="detail-body">
+      <p>${s.bio}</p>
+      <div class="verse-box" style="margin:1rem 0">
+        <div class="verse-translation" style="font-style:italic">${s.famousBhajan}</div>
+      </div>
+      <h4>Core Teachings</h4>
+      <ul>${s.teachings.map(t=>`<li>${t}</li>`).join('')}</ul>
+      <h4>Major Works</h4>
+      <ul>${s.works.map(w=>`<li>${w}</li>`).join('')}</ul>
+    </div>
+    <div class="detail-links" style="margin-top:1.5rem">
+      <a href="${perplexityLink(s.name + ' bhakti teachings biography')}" target="_blank"><button class="btn-primary">🔍 Research on Perplexity</button></a>
+      <a href="${wikiLink(s.name)}" target="_blank"><button class="btn-outline">Wikipedia</button></a>
+      <button class="btn-outline" onclick="toggleBookmark('saint-${s.id}','${s.name}')">🔖 Bookmark</button>
+    </div>`;
+  document.getElementById('detailContent').innerHTML = content;
+  document.getElementById('detailOverlay').classList.add('open');
+}
+
+function renderYoga() {
+  const grid = document.getElementById('yoga-grid');
+  grid.innerHTML = YOGA_DATA.map(y=>`
+    <div class="card" onclick="openYoga('${y.id}')">
+      <span class="card-icon">${y.icon}</span>
+      <h3>${y.name}</h3>
+      <div style="font-size:.8rem;color:var(--primary);margin-bottom:.375rem">${y.title}</div>
+      <p>${y.summary.substring(0,100)}...</p>
+      <div class="card-tags"><span class="tag tag-teal">Suited for: ${y.suitedFor.substring(0,25)}...</span></div>
+      <div class="card-footer">
+        <button class="btn-sm btn-research" onclick="event.stopPropagation();window.open('${perplexityLink(y.name + ' practices guide')}','_blank')">🔍 Research</button>
+      </div>
+    </div>`).join('');
+}
+
+function openYoga(id) {
+  const y = YOGA_DATA.find(x=>x.id===id);
+  const content = `
+    <span class="detail-icon">${y.icon}</span>
+    <h2>${y.name}</h2>
+    <div class="detail-subtitle" style="color:var(--primary)">${y.title}</div>
+    <div class="detail-body">
+      <p>${y.summary}</p>
+      <h4>Core Practices</h4>
+      <ul>${y.practices.map(p=>`<li>${p}</li>`).join('')}</ul>
+      <h4>Key Teachers</h4>
+      <p>${y.keyTeachers.join(' · ')}</p>
+      <h4>Best Suited For</h4>
+      <p>${y.suitedFor}</p>
+      <h4>Key Text</h4>
+      <p style="color:var(--gold)">${y.keyText}</p>
+    </div>
+    <div class="detail-links" style="margin-top:1.5rem">
+      <a href="${perplexityLink(y.name + ' complete guide practices')}" target="_blank"><button class="btn-primary">🔍 Research on Perplexity</button></a>
+      <a href="${wikiLink(y.name)}" target="_blank"><button class="btn-outline">Wikipedia</button></a>
+    </div>`;
+  document.getElementById('detailContent').innerHTML = content;
+  document.getElementById('detailOverlay').classList.add('open');
+}
+
+function filterTemples(filter, btn) {
+  currentTemplesFilter = filter;
+  document.querySelectorAll('#temples-filter button').forEach(b=>{ b.style.borderColor=''; b.style.color=''; });
+  if(btn) { btn.style.borderColor='var(--primary)'; btn.style.color='var(--primary)'; }
+  renderTemplesGrid();
+}
+
+function renderTemplesGrid() {
+  const grid = document.getElementById('temples-grid');
+  const list = currentTemplesFilter === 'all' ? TEMPLES_DATA : TEMPLES_DATA.filter(t=>t.category===currentTemplesFilter);
+  const catLabels = {chardham:'Char Dham',jyotirlinga:'Jyotirlinga',shaktipeeth:'Shakti Peetha',divyadesam:'Divya Desam'};
+  grid.innerHTML = list.map(t=>`
+    <div class="card" onclick="openTemple('${t.id}')">
+      <span class="card-icon">${t.icon}</span>
+      <h3>${t.name}</h3>
+      <div style="font-size:.75rem;color:var(--primary);margin-bottom:.375rem">${t.location} · ${t.deity}</div>
+      <p style="font-style:italic;color:var(--text2);font-size:.8rem;margin-bottom:.375rem">${t.tagline}</p>
+      <p>${t.desc.substring(0,90)}...</p>
+      <div class="card-tags"><span class="tag tag-purple">${catLabels[t.category]||t.category}</span></div>
+      <div class="card-footer">
+        <button class="btn-sm btn-research" onclick="event.stopPropagation();window.open('${perplexityLink(t.name + ' temple pilgrimage')}','_blank')">🔍 Research</button>
+        <button class="bookmark-btn" onclick="toggleBookmark('temple-${t.id}','${t.name}',event)">🏷️</button>
+      </div>
+    </div>`).join('');
+}
+
+function openTemple(id) {
+  const t = TEMPLES_DATA.find(x=>x.id===id);
+  const catLabels = {chardham:'Char Dham',jyotirlinga:'Jyotirlinga',shaktipeeth:'Shakti Peetha',divyadesam:'Divya Desam'};
+  const content = `
+    <span class="detail-icon">${t.icon}</span>
+    <h2>${t.name}</h2>
+    <div class="detail-subtitle" style="color:var(--primary)">${t.location} · ${catLabels[t.category]||t.category} · Deity: ${t.deity}</div>
+    <div class="detail-body">
+      <p><em style="color:var(--gold)">"${t.tagline}"</em></p>
+      <h4>About the Temple</h4>
+      <p>${t.desc}</p>
+      <h4>Spiritual Significance</h4>
+      <p>${t.significance}</p>
+      <h4>Best Time to Visit</h4>
+      <p style="color:var(--teal)">🗓️ ${t.bestTime}</p>
+    </div>
+    <div class="detail-links" style="margin-top:1.5rem">
+      <a href="${perplexityLink(t.name + ' temple history significance pilgrimage')}" target="_blank"><button class="btn-primary">🔍 Research on Perplexity</button></a>
+      <a href="${wikiLink(t.name)}" target="_blank"><button class="btn-outline">Wikipedia</button></a>
+      <button class="btn-outline" onclick="toggleBookmark('temple-${t.id}','${t.name}')">🔖 Bookmark</button>
+    </div>`;
+  document.getElementById('detailContent').innerHTML = content;
+  document.getElementById('detailOverlay').classList.add('open');
+}
+
+
+const UPANISHADS = [
+  // 12 PRINCIPAL UPANISHADS
+  {id:'brihadaranyaka', icon:'🌅', name:'Brihadaranyaka Upanishad', veda:'yajurveda', type:'principal', verses:'~440',
+   tagline:'The largest and most ancient Upanishad',
+   summary:'The largest of all Upanishads, part of the Shatapatha Brahmana. Contains profound dialogues between Yajnavalkya and his wife Maitreyi on the nature of the Self, and the famous "Neti Neti" (not this, not this) teaching.',
+   mahavakya:'Aham Brahmasmi — I am Brahman',
+   keyTeachings:['Neti Neti — the Self cannot be described, only negated','Yajnavalkya-Maitreyi dialogue on immortality and the Self','The five sheaths (Panchakosha) of the Self','Madhu Vidya — the honey doctrine of universal interconnection','The nature of deep sleep and the Self'],
+   keyFigures:['Yajnavalkya','Maitreyi','Gargi','Janaka','Ajatashatru'],
+   famousVerse:'"Asato ma sadgamaya, Tamaso ma jyotirgamaya, Mrityor ma amritam gamaya" — Lead me from untruth to truth, from darkness to light, from death to immortality.'
+  },
+  {id:'chandogya', icon:'🎵', name:'Chandogya Upanishad', veda:'samaveda', type:'principal', verses:'~625',
+   tagline:'The Upanishad of song and the Self',
+   summary:'One of the oldest and largest Upanishads. Contains the famous "Tat Tvam Asi" (That Thou Art) teaching and the story of Satyakama Jabala who learned truth from nature itself.',
+   mahavakya:'Tat Tvam Asi — That Thou Art',
+   keyTeachings:['Tat Tvam Asi — you are that (Brahman)','Udgitha — the cosmic significance of Om','Satyakama Jabala — truth regardless of birth','The teaching of Uddalaka Aruni to his son Shvetaketu','Sandilya Vidya — meditation on Brahman in the heart'],
+   keyFigures:['Uddalaka Aruni','Shvetaketu','Satyakama Jabala','Sandilya','Narada'],
+   famousVerse:'"Sarvam khalvidam brahma" — All this is indeed Brahman. Everything that exists is Brahman.'
+  },
+  {id:'aitareya', icon:'🌊', name:'Aitareya Upanishad', veda:'rigveda', type:'principal', verses:'~33',
+   tagline:'The Upanishad of creation and consciousness',
+   summary:'Part of the Aitareya Aranyaka of the Rigveda. Describes the creation of the universe, the birth of Indra from cosmic consciousness, and the nature of Prajnanam (pure awareness).',
+   mahavakya:'Prajnanam Brahma — Consciousness is Brahman',
+   keyTeachings:['Creation of the universe from the Self','Three births of the individual soul','Prajnanam Brahma — awareness itself is the ultimate reality','The cosmic person (Purusha) and creation','Food as the foundation of all existence'],
+   keyFigures:['Mahidasa Aitareya','Indra','The cosmic Purusha'],
+   famousVerse:'"Ko ayam atmeti vayam upasmahe — Who is this Self whom we worship?" The answer: pure witnessing consciousness.'
+  },
+  {id:'taittiriya', icon:'🌿', name:'Taittiriya Upanishad', veda:'yajurveda', type:'principal', verses:'~48',
+   tagline:'The five sheaths and the joy of Brahman',
+   summary:'Part of the Krishna Yajurveda. Famous for the Panchakosha (five sheath) model of human existence and the teaching that Ananda (bliss) is the nature of Brahman.',
+   mahavakya:'Aham Brahmasmi (implied)',
+   keyTeachings:['Panchakosha — five layers of existence (Anna, Prana, Manas, Vijnana, Ananda)','Brahman as Satyam Jnanam Anantam (Truth, Consciousness, Infinity)','The bliss of Brahman multiplied a hundredfold at each level','Shiksha Valli — instructions on phonetics and sacred duties','The student-teacher relationship and Brahmacharya'],
+   keyFigures:['Varuna','Bhrigu','Trishanku'],
+   famousVerse:'"Anando Brahma" — Bliss is Brahman. The one who knows Brahman as bliss is never afraid.'
+  },
+  {id:'kena', icon:'⚡', name:'Kena Upanishad', veda:'samaveda', type:'principal', verses:'~34',
+   tagline:'By whom? The mystery of the knower',
+   summary:'The Kena (meaning "by whom") explores the paradox that Brahman cannot be known as an object because it is the very subject — the knower behind all knowing.',
+   mahavakya:'',
+   keyTeachings:['Brahman is not what the mind thinks, but what thinks the mind','The story of Indra, Vayu and Agni — gods humbled by Brahman','Uma Haimavati reveals the truth to the proud gods','Brahman known through unknowing — the paradox of self-knowledge','The inadequacy of all instruments to grasp the Absolute'],
+   keyFigures:['Indra','Vayu','Agni','Uma Haimavati'],
+   famousVerse:'"Yasyamatam tasya matam, matam yasya na veda sah" — Those who think they know Brahman do not know; those who know they do not know, truly know.'
+  },
+  {id:'katha', icon:'💀', name:'Katha Upanishad', veda:'yajurveda', type:'principal', verses:'~119',
+   tagline:'Nachiketa and the secret of death',
+   summary:'The most dramatic of all Upanishads. Young Nachiketa enters the house of Yama (Death) and demands the secret of what happens after death. Yama reluctantly teaches him the immortal Self.',
+   mahavakya:'',
+   keyTeachings:['The chariot metaphor — body is chariot, soul is passenger, intellect is charioteer','The difference between Shreyas (good) and Preyas (pleasant)','The Atman is smaller than the smallest, greater than the greatest','Death cannot kill the Self — it is eternal and birthless','The path of the wise vs the path of the ignorant'],
+   keyFigures:['Nachiketa','Yama (Death)','Vajashravasa'],
+   famousVerse:'"Uttishtha jagrata prapya varan nibodhata" — Arise, awake, and stop not till the goal is reached. (Later made famous by Swami Vivekananda)'
+  },
+  {id:'prashna', icon:'❓', name:'Prashna Upanishad', veda:'atharvaveda', type:'principal', verses:'~67',
+   tagline:'Six questions, six profound answers',
+   summary:'Six disciples approach the sage Pippalada with six fundamental questions about life, prana, creation, sleep, Om, and the highest Purusha. Each answer is a complete teaching.',
+   mahavakya:'',
+   keyTeachings:['The origin of creation from Prana and Rayi','Prana as the supreme life force sustaining all beings','The sixteen parts of the Purusha','The meaning and power of Om as a bridge to Brahman','The state of deep sleep and dream'],
+   keyFigures:['Pippalada','Sukesha','Satyakama','Gargya','Ashvalayan','Bhargava','Kabandhi'],
+   famousVerse:'"Etadvai satyakama param chaparamcha brahma yadomkara" — This Om is indeed the lower and higher Brahman.'
+  },
+  {id:'mundaka', icon:'✂️', name:'Mundaka Upanishad', veda:'atharvaveda', type:'principal', verses:'~64',
+   tagline:'The shaved one — cutting through illusion',
+   summary:'Mundaka means "shaved" — the one who has shaved off illusion. Distinguishes between lower knowledge (sciences, rituals) and higher knowledge (Brahman). Contains the famous bow-and-arrow meditation metaphor.',
+   mahavakya:'Aham Brahmasmi (implied)',
+   keyTeachings:['Two kinds of knowledge: Para (higher) and Apara (lower)','Brahman as the source of all existence like sparks from fire','The bow-arrow-target metaphor for meditation on Om','Brahmacharya and the guru-disciple tradition','The knower of Brahman becomes Brahman'],
+   keyFigures:['Angiras','Shaunaka'],
+   famousVerse:'"Satyameva jayate nanritam" — Truth alone triumphs, never falsehood. (India\'s national motto comes from this Upanishad.)'
+  },
+  {id:'mandukya', icon:'🐸', name:'Mandukya Upanishad', veda:'atharvaveda', type:'principal', verses:'12',
+   tagline:'12 verses — the shortest, most profound',
+   summary:'The shortest Upanishad with only 12 verses, yet Gaudapada called it sufficient for liberation. Analyses the four states of consciousness — waking, dreaming, deep sleep, and Turiya (the fourth).',
+   mahavakya:'Ayam Atma Brahma — This Self is Brahman',
+   keyTeachings:['Four states of consciousness: Jagrat, Svapna, Sushupti, Turiya','Om as consisting of A-U-M and the fourth (silence)','The waking state (Vaishvanara), dream (Taijasa), deep sleep (Prajna)','Turiya — pure consciousness beyond all states','Gaudapada\'s Karika — Advaita interpretation'],
+   keyFigures:['Mandukya (sage)','Gaudapada'],
+   famousVerse:'"Ayam atma brahma" — This Self (that you are right now, reading this) is Brahman — the ultimate reality.'
+  },
+  {id:'isha', icon:'👁️', name:'Isha Upanishad', veda:'yajurveda', type:'principal', verses:'18',
+   tagline:'18 verses — work and renunciation united',
+   summary:'Only 18 verses but resolves the apparent conflict between action and renunciation. Teaches that one can live fully in the world while remaining inwardly free — through dedication and non-attachment.',
+   mahavakya:'',
+   keyTeachings:['All this universe is permeated by the Lord (Isha)','Renounce and enjoy — non-attachment in action','Both knowledge and ignorance are needed; both action and inaction','The golden lid of the sun — prayer to reveal Brahman\'s face','Death is not the end — the Self goes to Vayu (the cosmic breath)'],
+   keyFigures:['No named figures — the Self (Isha) is the subject'],
+   famousVerse:'"Isavasyamidam sarvam" — All this, whatever exists in this moving universe, is pervaded by the Lord.'
+  },
+  {id:'shvetashvatara', icon:'🐂', name:'Shvetashvatara Upanishad', veda:'yajurveda', type:'principal', verses:'~113',
+   tagline:'The white-mule sage — Shiva and the Self',
+   summary:'Unique among Upanishads for its theistic flavor — identifies Brahman with Rudra-Shiva. Contains a complete philosophy of God, soul, and the world, and the famous chariot-of-the-body metaphor.',
+   mahavakya:'',
+   keyTeachings:['Rudra as the source and dissolution of all creation','The individual soul, God, and matter — three eternal realities','Liberation through devotion and knowledge combined','The field (kshetra) and the knower of the field','God\'s Maya as His creative power'],
+   keyFigures:['Shvetashvatara','Rudra-Shiva'],
+   famousVerse:'"Tvameva mata cha pita tvameva" — You alone are my mother and father, you alone are my friend and companion. You alone are knowledge and wealth. You are everything to me, O God.'
+  },
+  {id:'kaushitaki', icon:'🌙', name:'Kaushitaki Upanishad', veda:'rigveda', type:'principal', verses:'~55',
+   tagline:'The moon path and the nature of Prana',
+   summary:'Describes the path of souls after death through the moon, the nature of Prana as the ultimate Self, and the story of Indra\'s self-revelation to Pratardana.',
+   mahavakya:'',
+   keyTeachings:['The path of the soul through the moon after death','Prana (life breath) as the essence of all beings','Indra\'s teaching: I am Prana, meditate on me as life and immortality','Consciousness as the Self — not the body or the senses','The river of life flowing into the ocean of Brahman'],
+   keyFigures:['Indra','Pratardana','Kaushitaki'],
+   famousVerse:'"Prajnatman — the Self of consciousness." Knowing this, one is freed from all sins and becomes immortal.'
+  },
+
+  // MINOR UPANISHADS — RIGVEDA
+  {id:'atmabodha', icon:'✨', name:'Atmabodha Upanishad', veda:'rigveda', type:'minor', verses:'~68',
+   tagline:'Self-knowledge as the path to liberation',
+   summary:'Attributed to Adi Shankaracharya, this text provides a systematic exposition of Advaita Vedanta — the non-dual nature of the Self — using vivid metaphors and step-by-step reasoning.',
+   mahavakya:'Aham Brahmasmi',
+   keyTeachings:['Ignorance (avidya) is the root cause of bondage','Knowledge alone destroys ignorance — not rituals or austerities','The Self is like space — unlimited, unaffected, and ever free','The five sheaths (Pancha Kosha) are not the Self','Liberation is recognizing what you already are'],
+   keyFigures:['Adi Shankaracharya'],
+   famousVerse:'"Atma jnanam param jnanam" — Self-knowledge is the supreme knowledge. All other knowledge is secondary.'
+  },
+  {id:'nirvana', icon:'🕯️', name:'Nirvana Upanishad', veda:'rigveda', type:'minor', verses:'~28',
+   tagline:'The bliss of liberation — Buddhist-Vedantic bridge',
+   summary:'A unique Upanishad that bridges Hindu and Buddhist thought, describing the state of nirvana — the extinction of ego — as identical to the Vedantic state of liberation (moksha).',
+   mahavakya:'',
+   keyTeachings:['Nirvana as the extinction of the three fires: greed, hatred, delusion','The monk\'s path of renunciation and meditation','The bliss of egolessness — the ground of all being','Compassion (karuna) as the expression of realization','The identity of nirvana and Brahman-realization'],
+   keyFigures:['The liberated monk (bhikshu)'],
+   famousVerse:'"Nirvanamidam sarvam" — All this is nirvana. The entire world, seen with clear eyes, is already liberated.'
+  },
+
+  // MINOR UPANISHADS — SAMAVEDA
+  {id:'kenopanishad2', icon:'🎶', name:'Jabala Upanishad', veda:'samaveda', type:'minor', verses:'~20',
+   tagline:'The wisdom of the wandering sage',
+   summary:'Discusses the nature of Brahman through the story of Yajnavalkya and describes the life of a Paramahamsa (supreme ascetic) who has transcended all worldly distinctions.',
+   mahavakya:'',
+   keyTeachings:['The Paramahamsa — one who lives beyond all social roles','Brahman is everywhere — no pilgrimage is needed','The ash-smeared wanderer as a symbol of total renunciation','True sannyasa is internal, not external','The four stages of renunciation'],
+   keyFigures:['Yajnavalkya','Janaka'],
+   famousVerse:'"Sarvam khalvidam brahma" — All this is indeed Brahman. The wandering sage sees Brahman in every grain of dust.'
+  },
+
+  // MINOR UPANISHADS — YAJURVEDA
+  {id:'yoga_yajnavalkya', icon:'🧘', name:'Yoga Yajnavalkya Upanishad', veda:'yajurveda', type:'minor', verses:'~504',
+   tagline:'The complete yoga of Yajnavalkya',
+   summary:'A dialogue between Yajnavalkya and his wife Gargi on the complete system of yoga — from ethical practices (yama-niyama) to samadhi. One of the most comprehensive yoga texts predating Patanjali.',
+   mahavakya:'',
+   keyTeachings:['8-limbed yoga: Yama, Niyama, Asana, Pranayama, Pratyahara, Dharana, Dhyana, Samadhi','Pranayama techniques and their effects on the body-mind','The 14 major nadis (energy channels) in the subtle body','Gargi\'s questions on the ultimate reality','The role of the guru in spiritual awakening'],
+   keyFigures:['Yajnavalkya','Gargi'],
+   famousVerse:'"Yoga yukto muni brahma" — The sage united through yoga becomes one with Brahman.'
+  },
+  {id:'tejobindu', icon:'💎', name:'Tejobindu Upanishad', veda:'yajurveda', type:'minor', verses:'~170',
+   tagline:'The point of radiant light',
+   summary:'A dialogue between Shiva and Kartikeya on the nature of Brahman as pure light. Describes the Nididhyasana (deep meditation) practice and the 15 stages of awareness leading to liberation.',
+   mahavakya:'',
+   keyTeachings:['Brahman as Tejobindu — the radiant point of light','15 stages of consciousness from waking to liberation','The practice of Nididhyasana — sustained meditation','The body of bliss (Anandamaya Kosha) and its transcendence','Shiva as the teacher of the highest knowledge'],
+   keyFigures:['Shiva','Kartikeya'],
+   famousVerse:'"Chidananda rupam shivoham shivoham" — I am the form of consciousness and bliss, I am Shiva, I am Shiva.'
+  },
+  {id:'adhyatma', icon:'🌅', name:'Adhyatma Upanishad', veda:'yajurveda', type:'minor', verses:'~67',
+   tagline:'The inner Self — pure awareness',
+   summary:'Describes the nature of the Adhyatma (innermost Self) as pure witnessing awareness. Teaches the direct path of Self-inquiry (Atma Vichara) — later popularized by Ramana Maharshi.',
+   mahavakya:'Aham Brahmasmi',
+   keyTeachings:['The witness-Self (Sakshi) is the true identity','Self-inquiry: "Who am I?" as the direct path to liberation','The three bodies (gross, subtle, causal) and their transcendence','Viveka (discrimination) and Vairagya (dispassion) as prerequisites','The jivanmukta — the liberated one while alive'],
+   keyFigures:['Hiranyagarbha (Golden Womb — cosmic mind)'],
+   famousVerse:'"Ko aham? — Who am I?" This single question, pursued sincerely, destroys all ignorance and reveals the infinite Self.'
+  },
+  {id:'amritabindu', icon:'💧', name:'Amrita Bindu Upanishad', veda:'yajurveda', type:'minor', verses:'~22',
+   tagline:'The drop of immortal nectar — Om',
+   summary:'A short but profound Upanishad focused on the mind, Om, and the nature of liberation. Teaches that the mind bound by objects is bondage; the mind freed from objects is liberation.',
+   mahavakya:'',
+   keyTeachings:['The mind is both bondage and liberation','Om as the supreme Brahman — the sound of the universe','Beyond sound (Nada) lies the soundless Brahman','Withdrawing the senses like a tortoise — inner stillness','The jivanmukta lives in the world like a space within a pot'],
+   keyFigures:['No named figures'],
+   famousVerse:'"Maneva manushtanam karanam bandhamokshayoh" — The mind alone is the cause of both bondage and liberation for human beings.'
+  },
+
+  // MINOR UPANISHADS — ATHARVAVEDA
+  {id:'mundaka2', icon:'🔥', name:'Atharvasiras Upanishad', veda:'atharvaveda', type:'minor', verses:'~18',
+   tagline:'The head of the Atharvaveda — Rudra',
+   summary:'Glorifies Rudra (Shiva) as the supreme Brahman. The gods ask Rudra "Who are you?" and he responds with a revelation of his omnipresent, formless nature.',
+   mahavakya:'',
+   keyTeachings:['Rudra as the first cause — before creation','The five faces of Shiva (Sadashiva)','Om Namah Shivaya — the significance of the Panchakshara','Rudra as both destroyer and liberator','The sacred ash (Vibhuti) as symbol of Brahman'],
+   keyFigures:['Rudra-Shiva','The gods (Devas)'],
+   famousVerse:'"Aham rudro aham brahma" — I am Rudra, I am Brahman, I am the first and the last, I am all.'
+  },
+  {id:'nrisimhatapani', icon:'🦁', name:'Nrisimha Tapaniya Upanishad', veda:'atharvaveda', type:'minor', verses:'~170',
+   tagline:'The man-lion — Narasimha as Brahman',
+   summary:'Describes the Narasimha (man-lion) form of Vishnu as the symbol of Brahman who transcends all boundaries. Contains the Narasimha mantra and its inner meaning.',
+   mahavakya:'',
+   keyTeachings:['Narasimha as neither man nor animal — Brahman transcends all categories','The Narasimha mantra: Ugram Viram Mahavishnum','Prahlada as the ideal devotee-knower of Brahman','The pillar as the symbol of omnipresence','Devotion (bhakti) and knowledge (jnana) as one path'],
+   keyFigures:['Narasimha','Prahlada','Hiranyakashipu'],
+   famousVerse:'"Ugram viram mahavishnum jvalantam sarvatomukham, nrisimham bhishanam bhadram mrityumrityum namamyaham" — I bow to Narasimha, the ferocious hero, the great Vishnu, blazing on all sides, the terrible yet auspicious, death of death itself.'
+  },
+  {id:'gopala_tapani', icon:'🪶', name:'Gopala Tapaniya Upanishad', veda:'atharvaveda', type:'minor', verses:'~93',
+   tagline:'The flute-player — Krishna as Brahman',
+   summary:'A Vaishnava Upanishad describing Krishna-Gopala as the supreme Brahman. The Gopala mantra and the inner meaning of Krishna\'s flute, peacock feather, and yellow robe are explained.',
+   mahavakya:'',
+   keyTeachings:['Krishna as Para-Brahman — the highest Absolute','The Gopala Mantra and its inner significance','The flute as the symbol of the hollow ego through which Brahman plays','The 16 Kalas (aspects) of the full divine personality','Gopis as the liberated souls merged in Krishna-consciousness'],
+   keyFigures:['Krishna-Gopala','Brahma','The Gopis'],
+   famousVerse:'"Klim krishnaya govindaya gopijana vallabhaya svaha" — The Gopala mantra: salutation to Krishna, the beloved of the Gopis, who sustains all life.'
+  },
+  {id:'rama_tapani', icon:'🏹', name:'Rama Tapaniya Upanishad', veda:'atharvaveda', type:'minor', verses:'~80',
+   tagline:'Rama as Brahman — the Taraka mantra',
+   summary:'Identifies Rama as the supreme Brahman. Explains the Taraka mantra (Ram) as the liberating sound that carries the soul across the ocean of samsara, and Hanuman as the ideal devotee.',
+   mahavakya:'',
+   keyTeachings:['Rama as Satchidananda — Being-Consciousness-Bliss','The Taraka mantra: Ram — the liberating sound','Hanuman as the ideal devotee and knower of Brahman','Sita as the Shakti (power) of Brahman','The inner Ramayana — Rama conquering the mind\'s demons'],
+   keyFigures:['Rama','Sita','Hanuman','Brahma'],
+   famousVerse:'"Ram iti dvi-aksharam brahma" — The two syllables "Ra" and "Ma" together form Brahman. This is the Taraka — the boat to cross the ocean of existence.'
+  },
+  {id:'devi', icon:'🌺', name:'Devi Upanishad', veda:'atharvaveda', type:'minor', verses:'~32',
+   tagline:'The Goddess as the supreme Brahman',
+   summary:'The gods ask the Goddess: "Who are you?" She reveals herself as Brahman, the source of all creation, sustainer and destroyer — beyond all qualities yet present in everything.',
+   mahavakya:'Aham Brahmasmi (as the Goddess)',
+   keyTeachings:['The Goddess as Para-Brahman — the Absolute in feminine form','Shakti as the power that animates all existence','The Navarna mantra and its cosmic meaning','The Devi as both creator and creation — non-dual','Srividya — the sacred geometry of consciousness'],
+   keyFigures:['Devi-Shakti','Indra','The Devas'],
+   famousVerse:'"Aham brahmasvarupini — I am of the nature of Brahman. From me the universe is born, in me it exists, and into me it dissolves. I am Brahman itself."'
+  },
+  {id:'narada_parivrajaka', icon:'🎵', name:'Narada Parivrajaka Upanishad', veda:'atharvaveda', type:'minor', verses:'~55',
+   tagline:'The wandering renunciant — rules of sannyasa',
+   summary:'Narada asks Brahma about the rules for sannyasa (renunciation). A comprehensive guide to the life of a wandering monk — his duties, possessions, conduct, and the inner attitude of renunciation.',
+   mahavakya:'',
+   keyTeachings:['The four stages of sannyasa: Kutichaka, Bahudaka, Hamsa, Paramahamsa','The monk\'s three possessions: staff, water pot, loincloth','Inner renunciation vs outer renunciation','The monk\'s prayer: Abhayam sarvabhutebhyo — fearlessness to all beings','True sannyasa is the renunciation of ego, not just possessions'],
+   keyFigures:['Narada','Brahma'],
+   famousVerse:'"Abhayam sarvabhutebhyo dattvam pravrajet" — Having given fearlessness to all beings, one should take up the wandering life.'
+  }
+];
+
+// SEARCH
+const searchIndex = [
+  ...VEDAS_DATA.map(v=>({icon:v.icon,title:v.name,sub:'Veda',action:`showTab('vedas');openVeda('${v.id}')`})),
+  ...SAINTS_DATA.map(s=>({icon:s.icon,title:s.name,sub:'Bhakti Saint',action:`showTab('saints');openSaint('${s.id}')`})),
+  ...YOGA_DATA.map(y=>({icon:y.icon,title:y.name,sub:'Yoga Path',action:`showTab('yoga');openYoga('${y.id}')`})),
+  ...TEMPLES_DATA.map(t=>({icon:t.icon,title:t.name,sub:'Sacred Site · '+t.location,action:`showTab('temples');openTemple('${t.id}')`})),
+  ...UPANISHADS.map(u=>({icon:u.icon,title:u.name,sub:'Upanishad',action:`showTab('upanishads');openUpanishad('${u.id}')`})),
+  ...PURANAS.map(p=>({icon:p.icon,title:p.name,sub:'Purana',action:`showTab('puranas');openPurana('${p.id}')`})),
+  ...PARVAS.map(p=>({icon:p.icon,title:p.name,sub:'Mahabharata Parva',action:`showTab('mahabharata');showParva(${p.num-1})`})),
+  ...GITA_CHAPTERS.map(c=>({icon:'🕊️',title:`Gita Ch.${c.num}: ${c.name}`,sub:'Bhagavad Gita',action:`showTab('gita');showGitaChapter(${c.num-1})`})),
+  ...SAGES_DATA.map(s=>({icon:s.icon,title:s.name,sub:s.title,action:`showTab('sages');openSage('${s.name}')`})),
+  ...PHILOSOPHY_DATA.map(p=>({icon:p.icon,title:`${p.name} Darshana`,sub:'Philosophy',action:`showTab('philosophy');openPhilosophy('${p.name}')`})),
+  ...HISTORY_DATA.ancient.map(h=>({icon:'🏛️',title:h.title,sub:'Ancient History',action:`showTab('history');showEra('ancient')`})),
+  ...HISTORY_DATA.medieval.map(h=>({icon:'⚔️',title:h.title,sub:'Medieval History',action:`showTab('history');showEra('medieval')`})),
+  ...HISTORY_DATA.modern.map(h=>({icon:'🇮🇳',title:h.title,sub:'Modern History',action:`showTab('history');showEra('modern')`}))
+];
+
+let currentUpanishadFilter = 'all';
+
+function filterUpanishads(filter, btn) {
+  currentUpanishadFilter = filter;
+  document.querySelectorAll('#upanishad-filter button').forEach(b=>{ b.style.borderColor=''; b.style.color=''; });
+  if(btn) { btn.style.borderColor='var(--primary)'; btn.style.color='var(--primary)'; }
+  renderUpanishads();
+}
+
+function renderUpanishads() {
+  const grid = document.getElementById('upanishads-grid');
+  let list = UPANISHADS;
+  if(currentUpanishadFilter === 'principal') list = UPANISHADS.filter(u=>u.type==='principal');
+  else if(currentUpanishadFilter !== 'all') list = UPANISHADS.filter(u=>u.veda===currentUpanishadFilter);
+  
+  const vedaColors = { rigveda:'tag-red', samaveda:'tag-teal', yajurveda:'tag-blue', atharvaveda:'tag-purple' };
+  const vedaLabels = { rigveda:'Rigveda', samaveda:'Samaveda', yajurveda:'Yajurveda', atharvaveda:'Atharvaveda' };
+
+  grid.innerHTML = list.map(u=>`
+    <div class="card" onclick="openUpanishad('${u.id}')">
+      <span class="card-num">${u.type==='principal'?'⭐ Principal':'Minor'}</span>
+      <span class="card-icon">${u.icon}</span>
+      <h3>${u.name}</h3>
+      <p style="color:var(--primary);font-size:.8rem;margin-bottom:.375rem">${u.tagline}</p>
+      <p>${u.summary.substring(0,90)}...</p>
+      <div class="card-tags">
+        <span class="tag ${vedaColors[u.veda]}">${vedaLabels[u.veda]}</span>
+        <span class="tag">${u.verses} verses</span>
+        ${u.mahavakya ? `<span class="tag tag-gold">Mahavakya</span>` : ''}
+      </div>
+      <div class="card-footer">
+        <button class="btn-sm btn-research" onclick="event.stopPropagation();window.open('${perplexityLink(u.name)}','_blank')">🔍 Research</button>
+        <button class="bookmark-btn bm-upan-${u.id} ${isBookmarked('upan-'+u.id)?'active':''}" onclick="toggleBookmark('upan-${u.id}','${u.name}',event)">${isBookmarked('upan-'+u.id)?'🔖':'🏷️'}</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openUpanishad(id) {
+  const u = UPANISHADS.find(x=>x.id===id);
+  if(!u) return;
+  const vedaLabels = { rigveda:'Rigveda', samaveda:'Samaveda', yajurveda:'Yajurveda', atharvaveda:'Atharvaveda' };
+  const content = `
+    <span class="detail-icon">${u.icon}</span>
+    <h2>${u.name}</h2>
+    <div class="detail-subtitle">${vedaLabels[u.veda]} · ${u.verses} verses · ${u.type==='principal'?'⭐ Principal Upanishad':'Minor Upanishad'}</div>
+    <div class="detail-body">
+      <p>${u.summary}</p>
+      ${u.mahavakya ? `
+      <div class="verse-box" style="margin:1rem 0">
+        <div class="verse-sanskrit" style="font-size:1rem">${u.mahavakya}</div>
+        <div class="verse-translation">Mahavakya — the great saying of this Upanishad</div>
+      </div>` : ''}
+      <h4>Key Teachings</h4>
+      <ul>${u.keyTeachings.map(t=>`<li>${t}</li>`).join('')}</ul>
+      ${u.keyFigures.length ? `<h4>Key Figures</h4><p>${u.keyFigures.join(' · ')}</p>` : ''}
+      ${u.famousVerse ? `
+      <h4>Famous Verse</h4>
+      <div style="background:var(--bg3);border-left:3px solid var(--gold);padding:1rem;border-radius:0 var(--radius-sm) var(--radius-sm) 0;margin-top:.5rem;font-style:italic;color:var(--text2);font-size:.875rem">${u.famousVerse}</div>` : ''}
+    </div>
+    <div class="detail-links" style="margin-top:1.5rem">
+      <a href="${perplexityLink(u.name + ' teachings summary')}" target="_blank"><button class="btn-primary">🔍 Research on Perplexity</button></a>
+      <a href="${wikiLink(u.name)}" target="_blank"><button class="btn-outline">Wikipedia</button></a>
+      <button class="btn-outline" onclick="toggleBookmark('upan-${u.id}','${u.name}')">🔖 Bookmark</button>
+    </div>`;
+  document.getElementById('detailContent').innerHTML = content;
+  document.getElementById('detailOverlay').classList.add('open');
+}
+
+function handleSearch(val) {
+  if(!val.trim()) { hideSearchDrop(); return; }
+  const q = val.toLowerCase();
+  const results = searchIndex.filter(i=>i.title.toLowerCase().includes(q)||i.sub.toLowerCase().includes(q)).slice(0,8);
+  const drop = document.getElementById('searchDrop');
+  if(!results.length) { drop.innerHTML='<div style="padding:1rem;color:var(--text3);font-size:.875rem">No results found</div>'; drop.style.display='block'; return; }
+  drop.innerHTML = results.map(r=>`
+    <div class="sr-item" onclick="${r.action};hideSearchDrop();document.getElementById('searchInput').value=''">
+      <span class="sr-icon">${r.icon}</span>
+      <div><div class="sr-title">${r.title}</div><div class="sr-sub">${r.sub}</div></div>
+    </div>`).join('');
+  drop.style.display='block';
+}
+function showSearchDrop() { if(document.getElementById('searchInput').value.trim()) document.getElementById('searchDrop').style.display='block'; }
+function hideSearchDrop() { document.getElementById('searchDrop').style.display='none'; }
+
+// TABS
+function showTab(tab) {
+  document.querySelectorAll('[id^="tab-"]').forEach(el=>el.style.display='none');
+  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active', el.dataset.tab===tab));
+  const el = document.getElementById('tab-'+tab);
+  if(el) el.style.display='block';
+  if(tab==='vedas' && !document.getElementById('vedas-grid').children.length) renderVedas();
+  if(tab==='saints' && !document.getElementById('saints-grid').children.length) { renderSaintsGrid(); }
+  if(tab==='yoga' && !document.getElementById('yoga-grid').children.length) renderYoga();
+  if(tab==='temples' && !document.getElementById('temples-grid').children.length) renderTemplesGrid();
+  if(tab==='upanishads' && !document.getElementById('upanishads-grid').children.length) renderUpanishads();
+  if(tab==='puranas' && !document.getElementById('puranas-grid').children.length) renderPuranas();
+  if(tab==='mahabharata' && !document.getElementById('parva-nav').children.length) { renderParvaNav(); showParva(0); }
+  if(tab==='gita' && !document.getElementById('gita-nav').children.length) { renderGitaNav(); showGitaChapter(0); }
+  if(tab==='ramayana' && !document.getElementById('ramayana-grid').children.length) renderRamayana();
+  if(tab==='history') showEra(currentEra, document.querySelector('#history-era-nav button'));
+  if(tab==='philosophy' && !document.getElementById('philosophy-grid').children.length) renderPhilosophy();
+  if(tab==='sages' && !document.getElementById('sages-grid').children.length) renderSages();
+  if(tab==='quiz') { renderQuizHome(); }
+  if(tab==='leaderboard') renderLeaderboard();
+  if(tab==='bookmarks') renderBookmarks();
+  window.scrollTo(0,0);
+}
+
+function closeDetail() { document.getElementById('detailOverlay').classList.remove('open'); }
+document.getElementById('detailOverlay').addEventListener('click',function(e){ if(e.target===this)closeDetail(); });
+
+function toggleTheme() {
+  const isDark = !document.documentElement.dataset.theme;
+  document.documentElement.dataset.theme = isDark ? 'light' : '';
+}
+
+// INIT
+showTab('home');
+</script>
+<div style="text-align:center;padding:2.5rem 1rem 1.5rem;border-top:1px solid var(--border);margin-top:3rem">
+  <div style="font-size:1.5rem;margin-bottom:.5rem">🪔</div>
+  <div style="font-size:.9rem;color:var(--text2)">Bharat Knowledge Hub</div>
+  <div style="font-size:.8rem;color:var(--text3);margin-top:.25rem">Developed with ❤️ by <strong style="color:var(--primary)">Subhadeep Roy</strong></div>
+  <a href="https://bharat-knowledge-hub.netlify.app/" target="_blank" style="font-size:.75rem;color:var(--text3);text-decoration:none;display:inline-block;margin-top:.375rem">bharat-knowledge-hub.netlify.app</a>
+  <div style="font-size:.7rem;color:var(--text3);margin-top:.5rem;opacity:.6">© Subhadeep Roy · All Rights Reserved</div>
+</div>
+
+<script type="module" src="spatial-explorer.js"></script>
+</body>
+</html>
